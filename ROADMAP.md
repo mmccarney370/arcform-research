@@ -1,24 +1,24 @@
 # Roadmap
 
-This roadmap lists research we intend to publish. Dates are targets, not
+This roadmap lists research we intend to publish. The repository is a living record: see [GOVERNANCE.md](GOVERNANCE.md) for how material enters and how releases are made, and [RESEARCH_AGENDA.md](RESEARCH_AGENDA.md) for the open questions behind each item. Dates are targets, not
 promises; each item ships when it meets the paper standard in
 [CONTRIBUTING.md](CONTRIBUTING.md#the-standard-a-paper-must-meet), and items may
 change as results come in. Progress is tracked in GitHub issues and milestones.
 
 ```mermaid
 flowchart LR
-    subgraph R1["Release 1.0 (Dec 2026)"]
+    subgraph R1["Releases 1.0 and 1.1 (Dec 2026)"]
       A1[AR-1 requirements and threat model]
       A2[AR-2 breakage testing + tool]
       A3[AR-3 post-quantum keys]
       A4[AR-4 incident taxonomy + data]
       P1[RP-1 compute-denominated money]
     end
-    subgraph R2["Release 1.1 (Q1 2027)"]
+    subgraph R2["Release 1.2 (Q1 2027)"]
       B1[RP-3 verifying a protocol-originated compute challenge]
       B2[Spend firewall evaluation vs injected-agent drain]
       B3[Channel v2 measurements]
-      B4[Incident dataset v1.1 + second coder]
+      B4[Incident dataset v1.2 + second coder]
     end
     subgraph R3["Release 2.0 (2027)"]
       C1[RP-2 self-dealing leakage in fee and reward systems]
@@ -29,14 +29,14 @@ flowchart LR
     R1 --> R2 --> R3
 ```
 
-## Release 1.1 (target Q1 2027)
+## Release 1.2 (target Q1 2027)
 
 | Item | Kind | What it will contain |
 |---|---|---|
 | **RP-3** Verifying a protocol-originated compute challenge | Paper | How much a verifier learns about a seeded matrix product from a small work budget, against a worker who skips part of the computation; competing verifiers under one deterrence model. Literature review and the first experiment are done. |
 | **Spend firewall evaluation** | Paper (extends AR-1, R3 and R6) | Destination and timing limits enforced at consensus, tested against a scripted journey in which an injected agent tries to drain its funds to a new address, with a guardian that is itself an agent. |
 | **Channel v2 measurements** | Paper section and data | Paying for compute bit by bit over a payment channel; hybrid post-quantum voucher verification throughput. |
-| **Incident dataset v1.1** | Data | New fixed incidents; a second independent coder and inter-rater agreement for the AR-4 taxonomy; the currently withheld incidents once their fixes land. |
+| **Incident dataset v1.2** | Data | New fixed incidents; a second independent coder and inter-rater agreement for the AR-4 taxonomy; the currently withheld incidents once their fixes land. |
 | **breakage-matrix 1.1** | Tool | Scheduled re-runs, per-row timing history, and a GitHub Action. |
 
 ## Release 2.0 (target 2027)

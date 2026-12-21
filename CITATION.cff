@@ -11,8 +11,9 @@ abstract: >-
 type: software
 authors:
   - name: "Arcform LLC"
-version: "1.0.0"
+version: "1.1.0"
 date-released: "2026-12-21"
+repository-code: "https://github.com/mmccarney370/arcform-research"
 license:
   - Apache-2.0
   - CC-BY-4.0

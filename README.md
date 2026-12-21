@@ -1,87 +1,121 @@
 <h1 align="center">Arcform LLC Research</h1>
 
-<p align="center"><strong>Open research on settlement infrastructure for autonomous AI agents: design requirements, threat models, post-quantum keys, and an evidence-first engineering method, drawn from building the Apeiron Layer-1.</strong></p>
+<p align="center"><strong>Open, evidence-first research on the financial infrastructure autonomous AI agents need: how an agent can hold, spend and earn money on its own, safely, with no human in the loop, and how the people building that infrastructure can prove it works.</strong></p>
 
 <p align="center">
+  <img alt="Living repository" src="https://img.shields.io/badge/living%20repository-v1.1.0-brightgreen.svg">
   <a href="LICENSE"><img alt="Code: Apache-2.0" src="https://img.shields.io/badge/code-Apache--2.0-blue.svg"></a>
   <a href="LICENSE-CC-BY-4.0"><img alt="Text: CC BY 4.0" src="https://img.shields.io/badge/text-CC%20BY%204.0-lightgrey.svg"></a>
   <a href="CITATION.cff"><img alt="Cite this repository" src="https://img.shields.io/badge/cite-CITATION.cff-green.svg"></a>
-  <img alt="Status: preprints" src="https://img.shields.io/badge/status-preprints%2C%20not%20peer%20reviewed-orange.svg">
+  <img alt="Status: preprints" src="https://img.shields.io/badge/papers-preprints%2C%20not%20peer%20reviewed-orange.svg">
+</p>
+
+<p align="center">
+  <a href="#why-this-research-matters">Why it matters</a> ·
+  <a href="#what-we-found">What we found</a> ·
+  <a href="#research-tracks">Research tracks</a> ·
+  <a href="#a-living-repository">Living repository</a> ·
+  <a href="docs/reading-guide.md">Reading guide</a> ·
+  <a href="RESEARCH_AGENDA.md">Open questions</a> ·
+  <a href="#how-to-cite">Cite</a>
 </p>
 
 ---
 
-## Abstract
+## In one paragraph
 
-Software agents are becoming economic actors. They rent GPUs, buy inference, pay one another for data and tools, and run for weeks with no person approving each payment. The financial rails they inherit were designed for people: a custodian holds the keys, an identity check gates the account, a human confirms each payment, and a fee is small next to the purchase. None of these holds for an agent that makes thousands of sub-cent payments a day and has no human to ask.
+Software agents are becoming economic actors. They rent GPUs, buy inference, pay one another for data and tools, and run for weeks with no person approving each payment. The rails they inherit were designed for people: a custodian holds the keys, an identity check gates the account, a human confirms each payment, and a fee is small next to the purchase. None of that holds for an agent making thousands of sub-cent payments a day with nobody to ask. Arcform LLC is building **Apeiron**, a Layer-1 settlement network for agents that hold their own keys, and this repository publishes everything we learn doing it: the requirements, the threat model, the mechanisms, the defects we found in our own code, and the method we use to prove each fix holds. It is a **living repository**: it grows with every release, and every finding enters it once its fix has landed.
 
-This repository publishes the research behind **Apeiron**, a pre-production Layer-1 blockchain built for agents that hold their own keys and act without a human in the loop. It contains four papers and a working paper, ten engineering case studies, a coded dataset of 179 fixed defects, and a small reference tool. Together they address one question: **what must a settlement layer guarantee so that an autonomous agent can safely hold, spend and earn money on its own, and how can its builders show that those guarantees hold?**
+## Why this research matters
 
-Every claim carries an evidence label, every number names the test, script or commit it comes from, and negative and null results are reported rather than dropped.
+Agent frameworks, model providers and payment companies are all shipping ways for agents to pay. Most of them keep a custodian or a human somewhere in the money path. That is a reasonable first step, but it leaves three questions open that this repository works on directly.
 
-## Contents
+1. **What happens when the agent itself is the attacker?** An agent whose inputs are poisoned, by prompt injection or a malicious tool result, signs whatever it is told to sign. Its keys are not stolen; its judgement is. Most wallet security assumes the key-holder means well. We build the threat model the other way round (AR-1), and derive requirements, such as limits on *where* and *when* money may go and not only *how much*, that hold even when the agent's reasoning does not. [I]
+2. **Can an agent start and run with no human at all?** Not "with fewer approvals", but with none: create a key, get started with no funds, earn, pay, buy compute and check the result. We specify what that requires and test it end to end (AR-1 §7). [M]
+3. **How do you trust security-critical code written largely by AI coding agents?** Apeiron is built step by step by an AI coding agent from written briefs, with every step independently reviewed against its brief before it merges. We publish the method (AR-2, [review protocol](methodology/review-protocol.md)), the data on what it catches and misses (AR-4), and a tool anyone can use (`tools/breakage-matrix`). As more critical software is written this way, evidence about what actually keeps it correct becomes valuable well beyond blockchains. [I]
 
-### Papers
+These questions sit squarely where AI-agent builders, tool and protocol designers (for example, anyone exposing a payment or wallet tool to a model through MCP or a function-calling API), and teams adopting AI coding agents for high-assurance code already work. The work is offered as open infrastructure for all of them. Nothing here implies endorsement by any AI lab or payment company.
 
-| ID | Title | Kind | Status |
+## What we found
+
+Headline results, each with its evidence label and source. Full detail is in the papers.
+
+| Finding | Evidence | Where |
+|---|---|---|
+| **An agent can go from nothing to earning and paying with no human, faucet or gateway.** A new agent with a fresh key and no funds bootstraps, sells a service to a budget-limited child agent and buys inference; the test passed 20 of 20 runs, and its sabotage script caught all 10 deliberately removed guards. | [M] | [AR-1 §7](papers/AR-1-agent-native-settlement/paper.md) |
+| **Defects that matter *because* the users are agents are more severe.** Of 179 fixed incidents, 34 (19.0%) are agent-specific, and 44% of those are critical or high, against 28% of the rest. | [M] | [AR-4](papers/AR-4-incident-taxonomy/paper.md) |
+| **Verification failures are the largest defect class**: 19 incidents, 11 of them critical or high. Checking that work was actually done is the hardest thing to get right in an agent economy. | [M] | [AR-4](papers/AR-4-incident-taxonomy/paper.md) |
+| **Reading code found most serious bugs; tests found few first.** 131 of 179 incidents (73.2%), including 46 of the 56 critical or high ones, were first found by reading code; tests of any kind first found 27 (15.1%). | [M] | [AR-4](papers/AR-4-incident-taxonomy/paper.md) |
+| **A passing regression test is weak evidence that a fix is guarded.** We prove why: a test written to show a defect existed tends to use an input that an *earlier* check already refuses, so the new guard is never reached (masking). Across 119 sabotage scripts and 1,390 rows, first runs still missed about 1 to 7% of rows, and the harness itself had bugs that skewed results in both directions. | [P] [M] | [AR-2](papers/AR-2-breakage-testing/paper.md) |
+| **Money backed by compute cannot be vaulted.** Because computation cannot be stored, an issuer of compute-denominated money can hold only its own equity or claims on future production; when that reserve exceeds market depth (λR > P), redemption destroys more equity than it retires. Issuing against measured, bonded capacity and redeeming in kind avoids the spiral. | [P] | [RP-1](papers/RP-1-compute-denominated-money/README.md) |
+| **Long-lived agent keys need post-quantum signatures from day one.** Every Apeiron transaction and consensus vote is signed with a strict hybrid of Ed25519 and ML-DSA-65 (FIPS 204), derived from one seed, and the one ML-DSA implementation that decides consensus is cross-checked against two independent ones. | [M] | [AR-3](papers/AR-3-post-quantum-agent-keys/note.md) |
+| **Real agent-wallet bug classes, documented.** A spawned child that could take a stranger's account; a block proposer that could include payments nobody signed; an agent tool's spend caps that forgot after a restart and retries that paid twice; a session end that destroyed the only key. Each comes with a checklist other projects can apply. | [M] | [Case studies](case-studies/README.md) |
+
+Evidence labels: **[M]** measured in this project, with the test, script or commit named · **[S]** external source read and verified · **[P]** proved in the text · **[I]** inference, reasoned but not yet measured or proved.
+
+## Research tracks
+
+The work is organised into four tracks. Each track has papers, supporting data or code, and open questions in the [research agenda](RESEARCH_AGENDA.md).
+
+```mermaid
+flowchart TB
+    T["Thesis: agents need financial rails<br/>with no human in the loop"]
+    T --> A["Track A<br/>Agent settlement and security"]
+    T --> B["Track B<br/>Assurance for AI-built software"]
+    T --> C["Track C<br/>Cryptography for long-lived agents"]
+    T --> D["Track D<br/>Compute economics"]
+    A --- A1["AR-1 requirements and threat model<br/>CS-01..CS-10 case studies"]
+    B --- B1["AR-2 breakage testing + tool<br/>AR-4 incident taxonomy + dataset<br/>review protocol"]
+    C --- C1["AR-3 post-quantum keys"]
+    D --- D1["RP-1 compute-denominated money<br/>RP-3 compute verification (in progress)"]
+    B1 -. "evidence feeds back" .-> A1
+```
+
+| Track | Question | Published | In progress or planned |
 |---|---|---|---|
-| [AR-1](papers/AR-1-agent-native-settlement/README.md) | **Settlement for Autonomous Agents:** Design Requirements and an Agent-Specific Threat Model for a Layer-1 Blockchain | Lead paper: requirements, threat model, mechanisms, evaluation | v1.0 preprint |
-| [AR-2](papers/AR-2-breakage-testing/README.md) | **Breakage Testing:** Proving That Each Fix Is Guarded, with Sabotage Matrices for Consensus Code | Method and experience report, with a reference tool | v1.0 draft |
-| [AR-3](papers/AR-3-post-quantum-agent-keys/README.md) | **Post-Quantum Keys for Long-Lived Autonomous Agents:** Hybrid Signatures, Crypto-Agility and Migration on a Layer-1 Chain | Design note | v1.0 draft |
-| [AR-4](papers/AR-4-incident-taxonomy/README.md) | **Defects in an Agent-Economy Blockchain:** An Empirical Taxonomy of 179 Fixed Incidents | Empirical study with open data | v1.0 preprint |
-| [RP-1](papers/RP-1-compute-denominated-money/README.md) | **Compute-Denominated Money with In-Kind Redemption:** Non-storable backing, reflexive reserves, and a capacity clearinghouse | Economics working paper (LaTeX + PDF) | v1.0 draft |
+| **A. Agent settlement and security** | What must a chain guarantee so an agent can safely hold, spend and earn on its own? | [AR-1](papers/AR-1-agent-native-settlement/README.md) · [10 case studies](case-studies/README.md) | Spend firewall evaluation against injected-agent drains; payment channels for paying for compute bit by bit; HTTP 402 payments without custody |
+| **B. Assurance for AI-built software** | How do you show that security-critical code, much of it written by AI agents, is correct, and that each fix stays fixed? | [AR-2](papers/AR-2-breakage-testing/README.md) · [AR-4](papers/AR-4-incident-taxonomy/README.md) · [dataset](data/incidents/README.md) · [tool](tools/breakage-matrix/README.md) · [review protocol](methodology/review-protocol.md) | Dataset v1.1 with a second coder; tool 1.1 with scheduled runs |
+| **C. Cryptography for long-lived agents** | How should an agent whose keys live for years, with no human to rotate them, sign? | [AR-3](papers/AR-3-post-quantum-agent-keys/README.md) | Signature cost in vouchers and light clients |
+| **D. Compute economics** | Can money be denominated in compute, and can a network verify that compute was done? | [RP-1](papers/RP-1-compute-denominated-money/README.md) | RP-3 verification of a protocol-originated compute challenge; RP-2 self-dealing leakage |
 
-### Case studies
+All papers, with status and version, are indexed in [papers/README.md](papers/README.md).
 
-Ten write-ups of fixed defects that matter to anyone building wallets, spend limits or payment rails for agents. Each gives impact, root cause, fix, verification and a checklist for other projects. See the [index](case-studies/README.md).
+## A living repository
 
-| ID | Defect |
-|---|---|
-| [CS-01](case-studies/CS-01-unsigned-payments-in-a-proposed-block.md) | A block proposer could include payments their senders never signed |
-| [CS-02](case-studies/CS-02-spawning-a-child-took-a-strangers-account.md) | Spawning a child agent could take a stranger's account |
-| [CS-03](case-studies/CS-03-a-compute-channel-paid-on-one-partys-word.md) | A compute channel paid out on one party's unsigned word |
-| [CS-04](case-studies/CS-04-a-top-up-voided-every-signed-payment.md) | A one-unit top-up voided every signed state of a payment channel |
-| [CS-05](case-studies/CS-05-a-budget-did-not-limit-what-it-did-not-name.md) | A budget did not limit spending in a category it did not name |
-| [CS-06](case-studies/CS-06-any-agent-changed-chain-wide-settings.md) | Any agent could change chain-wide settings |
-| [CS-07](case-studies/CS-07-one-large-number-stopped-every-node.md) | One very large number stopped every node |
-| [CS-08](case-studies/CS-08-failed-transactions-left-writes-behind.md) | Failed transactions left writes behind |
-| [CS-09](case-studies/CS-09-spend-caps-that-forgot-and-retries-that-paid-twice.md) | An agent tool's spend caps forgot, and retries could pay twice |
-| [CS-10](case-studies/CS-10-ending-a-session-destroyed-the-only-key.md) | Ending a custodial session destroyed the only key |
-
-### Data, tools and method
-
-| Path | What it is |
-|---|---|
-| [`data/incidents/`](data/incidents/README.md) | `catalogue.csv`: 179 fixed incidents coded by component, defect class, severity, agent-specificity, detection method and fix version; `summarize.py` regenerates every table in AR-4 |
-| [`tools/breakage-matrix/`](tools/breakage-matrix/README.md) | Standard-library Python reference implementation of breakage testing (AR-2): apply each sabotage, run the tests, restore, report a caught/missed matrix. 35 unit tests and a worked example |
-| [`methodology/`](methodology/) | [Evidence labels](methodology/evidence-labels.md), [reproducibility](methodology/reproducibility.md), and the [review protocol](methodology/review-protocol.md) used when code is written by AI coding agents and checked by an independent reviewer |
-| [`docs/glossary.md`](docs/glossary.md) | About 100 terms used across the repository |
-| [`ROADMAP.md`](ROADMAP.md) | Planned papers, datasets and releases |
-
-## How the pieces fit
+This repository is not a one-off release. It is the public record of an active research and engineering programme, and it is designed to grow.
 
 ```mermaid
 flowchart LR
-    T["Thesis: agents need financial rails<br/>with no human in the loop"] --> AR1["AR-1<br/>Requirements and<br/>threat model"]
-    AR1 --> M["Mechanisms in Apeiron<br/>(keys, limits, channels,<br/>compute market)"]
-    AR3["AR-3<br/>Post-quantum keys"] --> M
-    RP1["RP-1<br/>Compute-denominated money"] --> M
-    M --> I["Defects found while building"]
-    I --> CS["Case studies<br/>CS-01..CS-10"]
-    I --> AR4["AR-4<br/>Taxonomy of 179 incidents<br/>+ open dataset"]
-    I --> AR2["AR-2<br/>Breakage testing<br/>+ reference tool"]
-    AR2 -. "guards every fix" .-> M
-    AR4 -. "feeds back into requirements" .-> AR1
+    W["Apeiron build work"] --> F["New finding<br/>or measurement"]
+    F --> X{"Fix landed on<br/>Apeiron main?"}
+    X -- "not yet" --> H["Held back<br/>(only a count is published)"]
+    H --> X
+    X -- "yes" --> R["Incident report,<br/>case study or paper section"]
+    R --> V["Reviewed against<br/>the evidence standard"]
+    V --> REL["Versioned release<br/>+ CHANGELOG"]
+    REL --> C["Community: corrections,<br/>replications, new questions"]
+    C --> AG["Research agenda"]
+    AG --> W
 ```
 
-## Headline findings
+- **Regular releases.** Each release has a version, a [CHANGELOG](CHANGELOG.md) entry and a target date on the [ROADMAP](ROADMAP.md). The next release (1.2, Q1 2027) is planned to add RP-3, the spend-firewall evaluation and dataset v1.1.
+- **Versioned papers.** Every paper carries its own version and status (`draft` → `evaluated` → `reviewed`). Corrections are published as errata with a version bump, never silently.
+- **A growing dataset.** New fixed incidents are added to [`catalogue.csv`](data/incidents/catalogue.csv) each release; withheld findings join once their fixes land.
+- **An open agenda.** Sixteen open research questions are listed in [RESEARCH_AGENDA.md](RESEARCH_AGENDA.md), each linked to the paper that raised it. Answers, counter-examples and replications from anyone are welcome.
 
-- **The agent is often its own most dangerous attacker.** Once its inputs are poisoned, an agent signs whatever it is told to. Limits on *amount* bound the loss but do not prevent it; limits on *destination and timing*, enforced at consensus, are needed too (AR-1, threats T2 and T3, requirements R3 to R6). [I]
-- **No human means every path must work end to end.** A test in which a new agent with a fresh key and no funds bootstraps, sells a service to a budget-limited child and buys inference, with no person, faucet or gateway, passed 20 of 20 runs, and its sabotage script caught all 10 removed guards (AR-1 §7). [M]
-- **Verification failures are the largest defect class** in 179 fixed incidents (19, of which 11 critical or high). 34 incidents (19.0%) matter specifically because the users are agents, and those are more often critical or high (44%) than the rest (28%) (AR-4). [M]
-- **A passing regression test is weak evidence.** Across 119 sabotage scripts and 1,390 rows, first runs missed roughly 1 to 7% of rows, mostly because a test input was refused by a different check first, so the guard under test was never reached (AR-2). [M]
-- **Reading code found most serious defects.** 131 of 179 incidents (73.2%), including 46 of the 56 critical or high ones, were first found by reading code; sabotage runs found none first but repeatedly exposed tests that passed for the wrong reason (AR-4, a negative result for bug-finding). [M]
-- **Long-lived agent keys need post-quantum signatures now.** Every Apeiron transaction and consensus vote is signed with a strict hybrid of Ed25519 and ML-DSA-65 (FIPS 204), derived from one seed (AR-3). [M]
+The rules for how material enters, how papers are versioned and how decisions are made are in [GOVERNANCE.md](GOVERNANCE.md).
+
+## Repository map
+
+| Path | What it is |
+|---|---|
+| [`papers/`](papers/README.md) | Papers by track, each with a README, the paper and its references |
+| [`case-studies/`](case-studies/README.md) | Ten fixed defects in agent wallets and payment rails, each with root cause, fix, verification and a checklist |
+| [`data/incidents/`](data/incidents/README.md) | `catalogue.csv`: 179 fixed incidents coded by component, defect class, severity, agent-specificity, detection method and fix version; `summarize.py` regenerates every table in AR-4 |
+| [`tools/breakage-matrix/`](tools/breakage-matrix/README.md) | Standard-library Python implementation of breakage testing: apply each sabotage, run the tests, restore, report a caught/missed matrix. 35 tests and a worked example |
+| [`methodology/`](methodology/) | [Evidence labels](methodology/evidence-labels.md) · [reproducibility](methodology/reproducibility.md) · [review protocol for AI-written code](methodology/review-protocol.md) |
+| [`docs/`](docs/) | [Reading guide](docs/reading-guide.md) by audience · [glossary](docs/glossary.md) of about 100 terms |
+| [`RESEARCH_AGENDA.md`](RESEARCH_AGENDA.md) · [`ROADMAP.md`](ROADMAP.md) · [`GOVERNANCE.md`](GOVERNANCE.md) · [`CHANGELOG.md`](CHANGELOG.md) | Open questions, release plan, how the repository grows, release history |
 
 ## Reproducing the results
 
@@ -89,26 +123,17 @@ flowchart LR
 # Regenerate every table in AR-4 from the open dataset
 python3 data/incidents/summarize.py
 
-# Run the breakage-testing tool's own tests and its worked example
+# Run the breakage-testing tool's tests and its worked example
 cd tools/breakage-matrix
 python3 -m unittest discover -s tests -t .
-python3 -m breakage_matrix run examples/toy-ledger/manifest.toml   # 2 of 3 caught, 1 missed (by design)
+python3 -m breakage_matrix run examples/toy-ledger/manifest.toml   # 2 of 3 caught, 1 missed by design
 ```
 
-Results that count or measure the Apeiron code itself name the commit they were taken at (`e6b37f6`, 20 December 2026, consensus rules version 145). The Apeiron implementation repository is not public at the time of this release; [methodology/reproducibility.md](methodology/reproducibility.md) states which results can be reproduced from this repository alone and which need the implementation.
-
-## Evidence labels
-
-| Label | Meaning |
-|---|---|
-| **[M]** | Measured in this project, with the test, script or commit named |
-| **[S]** | External source, read and verified, with URL and access date |
-| **[P]** | Proved in the text |
-| **[I]** | Inference: reasoned, not measured or proved |
+Results that count or measure the Apeiron code name the commit they were taken at (`e6b37f6`, 20 December 2026, consensus rules version 145). The Apeiron implementation is not yet public; [methodology/reproducibility.md](methodology/reproducibility.md) states which results can be reproduced from this repository alone and which need the implementation. Continuous integration runs the tool's tests, the worked example, the dataset tables and an internal link check on every change.
 
 ## Responsible disclosure
 
-This repository describes only defects that are fixed in the Apeiron code. Findings whose fixes have not yet landed are withheld until they have; AR-4 reports how many were excluded, and nothing else about them. Apeiron is pre-production, has had no external security audit, runs no public network and should not be trusted with value. To report a security issue, see [SECURITY.md](SECURITY.md).
+This repository describes only defects whose fixes are in the Apeiron code. Findings whose fixes have not landed are withheld, and only their number is reported. Apeiron is pre-production, has had no external security audit, runs no public network and should not be trusted with value. To report a security issue, see [SECURITY.md](SECURITY.md).
 
 ## How to cite
 
@@ -120,22 +145,23 @@ Use GitHub's "Cite this repository" button, which reads [CITATION.cff](CITATION.
   title        = {Arcform LLC Research: Settlement Infrastructure for Autonomous AI Agents},
   year         = {2026},
   month        = dec,
-  version      = {1.0.0},
+  version      = {1.1.0},
+  howpublished = {\url{https://github.com/mmccarney370/arcform-research}},
   note         = {Papers CC BY 4.0; code Apache-2.0}
 }
 ```
 
 ## Licence
 
-- **Text, figures and data** (papers, case studies, methodology, docs, `data/`): [Creative Commons Attribution 4.0 International](LICENSE-CC-BY-4.0). You may share and adapt them for any purpose, including commercially, if you give credit.
-- **Code** (`tools/`, scripts in `data/` and `papers/*/supporting/`): [Apache License 2.0](LICENSE), which adds an explicit patent grant.
+- **Text, figures and data** (papers, case studies, methodology, docs, `data/`): [Creative Commons Attribution 4.0 International](LICENSE-CC-BY-4.0).
+- **Code** (`tools/`, `scripts/`, analysis scripts): [Apache License 2.0](LICENSE).
 
 See [LICENSING.md](LICENSING.md) for the reasoning and the file-by-file rule.
 
 ## Contributing
 
-Corrections, replications, counter-examples and new case studies are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Security issues go through [SECURITY.md](SECURITY.md), not public issues.
+Corrections, replications, counter-examples and new case studies are welcome, and an answer to any question in the [research agenda](RESEARCH_AGENDA.md) is the most valuable contribution of all. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Security issues go through [SECURITY.md](SECURITY.md), not public issues.
 
 ## About
 
-Arcform LLC builds Apeiron, a settlement layer for autonomous agents. The project's code is written largely by AI coding agents working step by step from written briefs, with every step independently reviewed against its brief and the project's thesis before it is accepted; the [review protocol](methodology/review-protocol.md) describes how. The research in this repository follows the same rule: written to be checked.
+Arcform LLC builds Apeiron, a settlement layer for autonomous agents. Its code is written largely by AI coding agents working step by step from written briefs, with each step independently reviewed against its brief and the project's thesis before it is accepted. The research in this repository follows the same rule: written to be checked.

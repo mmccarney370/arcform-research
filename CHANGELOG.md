@@ -5,6 +5,18 @@ All notable changes to this repository are recorded here. The format follows
 [Semantic Versioning](https://semver.org/) for the repository as a whole. Each
 paper also carries its own version in its front matter.
 
+## [1.1.0] - 2026-12-21
+
+### Added
+- README reorganised around why the research matters, a table of findings with evidence labels, four research tracks and the living-repository model.
+- GOVERNANCE.md: how material enters, the disclosure gate, versioning, errata and release cadence.
+- RESEARCH_AGENDA.md: open research questions by track, each linked to the paper that raised it.
+- papers/README.md: index of papers by track with status lifecycle.
+- docs/reading-guide.md: reading paths for agent builders, teams adopting AI coding agents, blockchain researchers and post-quantum engineers.
+
+### Changed
+- ROADMAP.md: next release renumbered 1.2 (target Q1 2027).
+
 ## [1.0.0] - 2026-12-21
 
 ### Added
