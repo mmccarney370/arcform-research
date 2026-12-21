@@ -1,0 +1,29 @@
+name: Replication
+description: Report the result of reproducing a table, figure or measurement.
+labels: ["replication"]
+body:
+  - type: input
+    id: target
+    attributes:
+      label: Result reproduced
+      description: Paper and table or figure (for example AR-4 Table 1).
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup
+      description: Commit, commands, operating system, Python version, hardware (generic description is fine).
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Outcome
+      options: ["Matched", "Partly matched", "Did not match", "Could not run"]
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details and differences

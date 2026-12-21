@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this research, data or software, please cite it as below."
+title: "Arcform LLC Research: Settlement Infrastructure for Autonomous AI Agents"
+abstract: >-
+  Open research behind Apeiron, a pre-production Layer-1 blockchain for
+  autonomous AI agents that hold their own keys and act without a human in the
+  loop: design requirements and an agent-specific threat model, a
+  breakage-testing method with a reference tool, a post-quantum key design
+  note, a taxonomy of 179 fixed incidents with open data, ten engineering case
+  studies, and a working paper on compute-denominated money.
+type: software
+authors:
+  - name: "Arcform LLC"
+version: "1.0.0"
+date-released: "2026-12-21"
+license:
+  - Apache-2.0
+  - CC-BY-4.0
+keywords:
+  - autonomous agents
+  - AI agents
+  - blockchain
+  - payments
+  - threat model
+  - post-quantum cryptography
+  - ML-DSA
+  - mutation testing
+  - software engineering
+  - incident analysis

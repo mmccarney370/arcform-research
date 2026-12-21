@@ -1,0 +1,17 @@
+name: Research question or counter-example
+description: Challenge a claim, threat model or requirement, or propose related work.
+labels: ["research"]
+body:
+  - type: input
+    id: claim
+    attributes:
+      label: Claim or requirement concerned
+      description: For example AR-1 R6, or AR-2 Proposition 2.
+    validations:
+      required: true
+  - type: textarea
+    id: argument
+    attributes:
+      label: Your question, counter-example or related work
+    validations:
+      required: true

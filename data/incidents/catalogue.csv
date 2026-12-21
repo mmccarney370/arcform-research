@@ -1,0 +1,180 @@
+id,title,date,component,defect_class,severity,severity_basis,agent_specific,detected_by,rules_version_fixed,has_sabotage_matrix
+C1,Compute credit could lower the commit quorum below two thirds of stake,2026-11-27,consensus,SAFETY,critical,inferred,no,external-review,32,yes
+C2,Agent registration did not bind the registered key or the named owner to the signer,2026-11-27,identity/keys,AUTHZ,high,inferred,no,external-review,34,yes
+C3,A round-number wrap could lead honest validators to sign conflicting votes,2026-11-27,consensus,SAFETY,high,inferred,no,external-review,33,yes
+D-1,Forward contracts always defaulted because no code recorded delivered jobs,2026-11-27,compute market,DEADPATH,high,inferred,no,audit,40,yes
+D-2,A disputed compute fill had no resolution path and locked its escrow permanently,2026-11-27,compute market,LIVENESS,high,inferred,no,audit,41,yes
+D-3,Compute futures paid the seller for having any active worker rather than for delivery,2026-11-27,compute market,VERIFY,high,inferred,no,audit,42,yes
+PG-CADENCE,Block cadence was anchored to proposal arrival rather than to commit,2026-11-27,consensus,LIVENESS,low,inferred,no,live-run,none,yes
+PG-FD,Resource exhaustion left a validator stalled in a storage flush instead of failing,2026-11-27,consensus,LIVENESS,high,inferred,no,live-run,none,yes
+PG-IDENTITY,The node's peer-to-peer identity was regenerated on every start,2026-11-27,consensus,PERSIST,medium,inferred,no,live-run,none,no
+PG-SNAP-FALLBACK,A rejoining node could stay in snapshot sync forever after an error or a silent peer,2026-11-27,consensus,LIVENESS,medium,inferred,no,live-run,none,yes
+PG-STM-PUBLISH,The parallel executor published write sets of failed transactions and stale estimates,2026-11-27,execution,DIVERGE,high,inferred,no,test,31,yes
+RB-1,"Failed transactions left partial writes, such as a consumed per-block operation quota",2026-11-27,execution,ROLLBACK,medium,inferred,no,code-review,38,no
+D-10,"Two abstention slashes discarded the slashed amount, destroying stake",2026-11-28,economics,CONSERVE,medium,inferred,no,audit,46,yes
+D-11,A revenue floor in whole tokens was compared with earnings in micro-units,2026-11-28,economics,UNIT,medium,inferred,no,audit,47,yes
+D-12,Six paths debited value without crediting it anywhere,2026-11-28,economics,CONSERVE,medium,inferred,no,audit,48,yes
+D-14,"Worker sponsorship repayment was dead code, so sponsors were never repaid",2026-11-28,compute market,DEADPATH,medium,inferred,no,audit,51,yes
+D-15,The mempool admitted and gossiped fee-bearing transactions from accounts that could not pay,2026-11-28,consensus,RESOURCE,medium,inferred,no,audit,none,yes
+D-16,A governance dispute-stake parameter was read by nothing and disagreed with the constant in use,2026-11-28,governance,DEADPATH,low,inferred,no,audit,52,yes
+D-4,Compute tokens could be minted for any number of GPU-hours without capacity check or collateral,2026-11-28,compute market,ECON,high,inferred,no,audit,55,no
+D-6,A completed heartbeat kept its reserved budget instead of settling,2026-11-28,execution,CONSERVE,medium,inferred,yes,audit,54,yes
+D-7,Job submission dropped its minimum-VRAM and session routing fields,2026-11-28,compute market,DRIFT,medium,inferred,no,audit,54,yes
+D-8,Consensus results depended on per-process hash-map iteration order,2026-11-28,execution,DETERM,high,inferred,no,audit,53,no
+D-9,Zero-balance onboarding registered any public key without its holder's signature,2026-11-28,identity/keys,AUTHZ,high,inferred,yes,audit,45,yes
+DM-1,"Data-quality challenges could be resolved by an interested party, allowing theft of a quality bond",2026-11-28,economics,SELFDEAL,high,inferred,no,audit,62,yes
+GEN-REPLAY,A restarting node replayed blocks from an empty state instead of genesis and stopped committing,2026-11-28,state,LIVENESS,high,inferred,no,live-run,none,yes
+H1,Snapshot and block sync accepted blocks without checking commit certificates,2026-11-28,consensus,VERIFY,high,inferred,no,external-review,50,yes
+PG-HOT-FLAKE,A test asserted a timing-dependent re-execution count,2026-11-28,tests/CI,TESTDEF,low,inferred,no,suite-failure,none,yes
+VAL-2,Validator reward settlement in hash-map order forked a live development network,2026-11-28,consensus,DETERM,high,inferred,no,live-run,44,yes
+VS-1,One staking transaction could replace the whole validator set at an epoch change,2026-11-28,consensus,SAFETY,high,inferred,no,code-review,43,yes
+ARB-4a,Validator arbitration counted heads rather than stake and had no evidence or pay rules,2026-11-29,governance,SAFETY,medium,inferred,no,design-review,70,yes
+ARB-4b,A contested data-quality challenge had no decider and could lock a provider's bond indefinitely,2026-11-29,governance,LIVENESS,medium,inferred,no,building,71,yes
+ARB-4c,Credit disputes were resolved by the creditor whose claim was in dispute,2026-11-29,governance,SELFDEAL,high,inferred,no,design-review,72,yes
+CU-REPAY,Slashed default recoveries collected in a pool with no outflow to the harmed parties,2026-11-29,economics,CONSERVE,medium,inferred,no,building,69,yes
+D-17-1,SLA violation reports slashed providers at once on the reporter's stated value,2026-11-29,governance,VERIFY,high,inferred,no,building,64,yes
+DEC-2,"Transactions carried no signed fee ceiling, so a signature authorised any fee",2026-11-29,fees,BOUND,medium,inferred,yes,design-review,76,yes
+GEN-7,Most genesis allocation buckets existed only as unused constants,2026-11-29,economics,DEADPATH,medium,inferred,no,design-review,74,yes
+ZK-9,Proof verification accepted receipts not bound to their job and proofs checked by length only,2026-11-29,verification/TEE,VERIFY,high,inferred,no,design-review,73,yes
+ADM-1,Mempool admitted transactions that execution would refuse for exceeding their signed fee ceiling,2026-11-30,consensus,RESOURCE,low,inferred,no,building,none,yes
+CAP-1,Identical capability calls in one block derived the same id and lost an escrow,2026-11-30,payments/channels,IDCOLL,high,inferred,yes,building,78,yes
+CAP-FWD,A worker's capacity could be sold twice through unsized forward reservations,2026-11-30,compute market,ECON,medium,inferred,no,building,79,yes
+COG-1,"A heartbeat's cognitive step inserted jobs directly, bypassing the job handler's pricing and checks",2026-11-30,execution,DIVERGE,medium,inferred,yes,building,83,yes
+COV-1,A status route quoted funded coverage while the fund was nearly empty,2026-11-30,economics,OBSERVE,medium,inferred,no,building,81,yes
+ID-1,Same-block records with equal fields derived the same id and overwrote each other,2026-11-30,state,IDCOLL,high,inferred,no,audit,85,yes
+MOD-1,"A failed module call kept the credit of its payment, creating money",2026-11-30,execution,ROLLBACK,high,inferred,no,building,77,yes
+MODEL-REG,Job pricing guessed model size from the model's name,2026-11-30,compute market,ECON,medium,inferred,no,design-review,82,yes
+SDK-1,TypeScript transaction helpers drifted from the chain's transaction fields,2026-11-30,SDK/client,DRIFT,medium,inferred,no,building,none,no
+CI-1,CI jobs failed before reaching their real work and did not gate merges,2026-12-01,tests/CI,TESTDEF,medium,inferred,no,building,none,no
+CU-SCALE,Compute-unit conversions ignored model size,2026-12-01,compute market,UNIT,high,inferred,no,building,87,yes
+GA-F2,CLI amount arguments had no unit and reported micro-unit transfers as whole tokens,2026-12-01,SDK/client,UNIT,medium,inferred,yes,design-review,none,yes
+GA-W1,An operator could earn unsecured allowance by redeeming its own compute units,2026-12-01,economics,SELFDEAL,medium,inferred,no,design-review,93,yes
+GA-W2,Repayment credit was granted at redemption request rather than on delivery,2026-12-01,economics,VERIFY,medium,inferred,no,design-review,91,yes
+GA-W3,Redemption jobs were audited at the loosest rate of any job,2026-12-01,verification/TEE,VERIFY,medium,inferred,no,design-review,93,yes
+GA-W4,Self-submitted jobs inflated a worker's measured capacity and issuance room,2026-12-01,economics,SELFDEAL,high,inferred,no,design-review,95,yes
+GA-W5,The capacity ceiling assumed one-second blocks,2026-12-01,compute market,UNIT,medium,inferred,no,design-review,94,yes
+ID-2,Record-id uniqueness depended on invariants kept by other functions,2026-12-01,state,IDCOLL,medium,inferred,no,audit,88,yes
+OQ-1,Insurance payouts under a shortfall depended on the order of claims,2026-12-01,economics,ECON,medium,inferred,no,test,89,yes
+OQ-2,Re-registering an SLA reset its violation record,2026-12-01,economics,LIFECYCLE,medium,inferred,no,building,90,yes
+OQ-3,An unsound range-proof verifier and other unsound research code remained in the codebase,2026-12-01,verification/TEE,CRYPTO,medium,inferred,no,design-review,none,yes
+SLA-OVF,An SLA window end used unchecked addition on a provider-chosen value,2026-12-01,economics,OVERFLOW,high,inferred,no,building,90,yes
+SLA-WIN,An SLA measurement window had no maximum length,2026-12-01,economics,BOUND,medium,inferred,no,building,92,yes
+AUD-ECHO,"A worker's result was readable in state before the verifier committed, so a verifier could copy it",2026-12-02,verification/TEE,VERIFY,critical,stated,no,building,104,yes
+AUD-TEE-BIND,TEE report verification did not bind the report to the registrant,2026-12-02,verification/TEE,VERIFY,high,stated,no,building,106,yes
+CHAIN-ID,"The chain-info route reported a compiled default chain id, so clients signed for the wrong chain",2026-12-02,SDK/client,DRIFT,low,inferred,no,live-run,none,no
+GA-F1,A funded but unregistered key was charged for a transfer that could never succeed,2026-12-02,execution,LIFECYCLE,medium,inferred,yes,design-review,97,yes
+GA-K1,Operator security against a compute advance was checked only at draw time,2026-12-02,economics,ECON,medium,inferred,no,design-review,101,yes
+GA-K2,"Within a window, in-kind redemption capacity went to whoever arrived first",2026-12-02,economics,ECON,low,inferred,no,design-review,102,yes
+GA-K4,"Model size, which drives compute-unit weights, was self-declared",2026-12-02,compute market,VERIFY,medium,inferred,no,design-review,103,yes
+GA-W3b,A redemption holder had no recourse against junk output on an unaudited leg,2026-12-02,compute market,VERIFY,medium,inferred,no,design-review,105,yes
+GA-W4b,A funded second identity could manufacture capacity credit,2026-12-02,economics,SELFDEAL,medium,inferred,no,design-review,100,yes
+GA-W5b,The capacity ceiling rested only on the worker's self-declared hardware tier,2026-12-02,compute market,VERIFY,medium,inferred,no,design-review,109,yes
+GA-W6,Underwriting security was sized at a price index that participants could move,2026-12-02,economics,ECON,medium,inferred,no,design-review,99,yes
+INS-2,One policyholder's claim on a violation blocked every other insured consumer's claim,2026-12-02,economics,ECON,medium,inferred,no,building,96,yes
+LIST-ENV,The CLI and worker parsed list responses as bare arrays after the node wrapped them,2026-12-02,SDK/client,DRIFT,low,inferred,no,live-run,none,no
+NV-FORMAT,A GPU attestation verifier parsed a report format the vendor does not produce,2026-12-02,verification/TEE,CRYPTO,medium,inferred,no,building,108,no
+SDK-WORKER-ARGS,SDK worker calls passed arguments the CLI did not accept,2026-12-02,SDK/client,DRIFT,low,inferred,no,building,none,no
+SEV-DEBUG,An SEV-SNP verifier read the debug policy flag from the wrong bit,2026-12-02,verification/TEE,CRYPTO,high,inferred,no,building,106,yes
+SEV-ENDIAN,An SEV-SNP verifier read signature integers in the wrong byte order,2026-12-02,verification/TEE,CRYPTO,medium,inferred,no,building,106,yes
+SGX-LAYOUT,An SGX verifier read report-body fields at the wrong offsets,2026-12-02,verification/TEE,CRYPTO,medium,inferred,no,building,107,yes
+SGX-QEBIND,An SGX quoting-enclave endorsement check was skipped for short quotes (failed open),2026-12-02,verification/TEE,CRYPTO,high,inferred,no,building,107,yes
+STM-MSG,The parallel engine's paid-message code let a sender drain another agent's balance,2026-12-02,execution,DIVERGE,critical,stated,no,building,98,yes
+TEST-PORTS,A test could collide with its own ports,2026-12-02,tests/CI,TESTDEF,low,inferred,no,suite-failure,none,no
+TEST-VACUOUS,A conservation scenario asserted outcomes that its job never reached,2026-12-02,tests/CI,TESTDEF,medium,inferred,no,building,none,no
+W3b-AUDITED,An audited sealed redemption leg settled without being checked,2026-12-02,verification/TEE,VERIFY,medium,inferred,no,building,110,yes
+WRK-ASSIGNED,The worker daemon never ran jobs that auto-match assigned to it,2026-12-02,worker daemon,DEADPATH,medium,inferred,no,live-run,none,no
+WRK-FIELDS,The worker daemon read fields that the node does not send,2026-12-02,worker daemon,DRIFT,low,inferred,no,live-run,none,no
+WRK-ID,The worker daemon never learned its own worker id,2026-12-02,worker daemon,DEADPATH,low,inferred,no,live-run,none,no
+WRK-KEY,The worker daemon could not load a key file written by the CLI,2026-12-02,worker daemon,DRIFT,low,inferred,no,live-run,none,no
+WRK-MODELS,The worker daemon attested the wrong model names,2026-12-02,worker daemon,DRIFT,low,inferred,no,live-run,none,no
+WRK-PROMPT,The worker daemon ran every job on an empty prompt,2026-12-02,worker daemon,DRIFT,medium,inferred,no,building,none,no
+WRK-STAKE-1,The worker daemon sent its stake in the wrong unit,2026-12-02,worker daemon,UNIT,low,inferred,no,live-run,none,no
+WRK-SUBMIT,The worker daemon could not submit a transaction to the node,2026-12-02,worker daemon,DRIFT,low,inferred,no,live-run,none,no
+ARB-ECHO,The dispute arbiter voted after both answers were public and could copy one,2026-12-03,verification/TEE,VERIFY,high,inferred,no,audit,116,yes
+AUTO-GEN-RESTART,A single-validator development chain stamped genesis with the start time and could not restart,2026-12-03,consensus,LIVENESS,low,inferred,no,live-run,none,yes
+BOOT-AGENT,One-transaction worker onboarding overwrote the sender's account with an empty one,2026-12-03,identity/keys,CONSERVE,high,inferred,no,e2e-test,118,yes
+BOOT-DUP,Repeated worker onboarding orphaned the operator's first worker and its stake,2026-12-03,compute market,CONSERVE,medium,inferred,no,code-review,118,yes
+CLI-UNITS,The CLI printed micro-unit amounts as whole tokens,2026-12-03,SDK/client,UNIT,medium,inferred,yes,live-run,none,yes
+ROOT-COV,Some consensus state was not committed to the state root,2026-12-03,state,VERIFY,high,inferred,no,audit,113,yes
+STAT-DET,A statistical verification level could not pass an honest job,2026-12-03,verification/TEE,DEADPATH,medium,inferred,no,audit,115,yes
+TEST-APPLIED,"About 17 test files asserted only the count of applied transactions, which hides failed ones",2026-12-03,tests/CI,TESTDEF,medium,inferred,no,audit,none,yes
+TEST-FAILXFER,A conservation test for failed transfers contained no failed transfer,2026-12-03,tests/CI,TESTDEF,medium,inferred,no,audit,none,yes
+TEST-FLAKE-PGSTALL,A stall test timed its own setup and failed under load,2026-12-03,tests/CI,TESTDEF,low,inferred,no,suite-failure,none,yes
+TEST-FUZZ-BIAS,A differential fuzz test compared mostly refused transactions,2026-12-03,tests/CI,TESTDEF,medium,inferred,no,audit,none,yes
+TEST-MEMPOOL-FLAKE,An admission-cost test flaked and did not test its property,2026-12-03,tests/CI,TESTDEF,low,inferred,no,suite-failure,none,yes
+TEST-RECEIPT-ROOT,A receipts-root test compared different transactions,2026-12-03,tests/CI,TESTDEF,medium,inferred,no,audit,none,yes
+W3b-CLIENT,Redemption holders had no client tooling for sealed redemption,2026-12-03,SDK/client,DEADPATH,low,inferred,no,building,none,yes
+W3b-REFUND,A redemption holder paid for the audit of a junk delivery,2026-12-03,economics,ECON,medium,inferred,no,building,112,yes
+WRK-AUDIT,The worker daemon could not perform audits,2026-12-03,worker daemon,DEADPATH,medium,inferred,no,building,none,yes
+WRK-E2E,No test ran the worker daemon against a real node,2026-12-03,tests/CI,TESTDEF,medium,inferred,no,live-run,none,yes
+WRK-LIST,The worker daemon looked for its work in a list capped by the node,2026-12-03,worker daemon,OBSERVE,low,inferred,no,e2e-test,none,yes
+AUTOMATCH-TIE,"Auto-match broke ties by lowest worker id, so one of several equal workers got every job",2026-12-04,compute market,ECON,medium,inferred,no,e2e-test,125,yes
+BLOCK-TIME-2,"Ninety-four time spans were block counts sized for an older, longer block time",2026-12-04,execution,UNIT,medium,inferred,no,audit,126,yes
+BLS-REMOVE,An unused signature scheme and its library remained in every validator record,2026-12-04,consensus,DEADPATH,low,inferred,no,building,127,yes
+GW-DURABLE,The gateway returned an API key before the custodial key was durably written,2026-12-04,gateway/MCP,PERSIST,high,inferred,yes,live-run,none,yes
+GW-END-FUNDS,Ending a gateway session deleted the only copy of an agent's key whatever it held,2026-12-04,gateway/MCP,CONSERVE,high,inferred,yes,code-review,none,yes
+GW-END-HOLDINGS,"The session-end check saw only the liquid balance, not stake, escrow or other holdings",2026-12-04,gateway/MCP,CONSERVE,high,inferred,yes,building,none,yes
+GW-LOCKOUT,"API keys lived only in memory, so a gateway restart locked every agent out",2026-12-04,gateway/MCP,PERSIST,high,inferred,yes,code-review,none,yes
+KS-DELIVERY,A sealed redemption's decryption key was written to disk in the clear,2026-12-04,identity/keys,SECRET,medium,inferred,no,building,none,yes
+NODE-FLAG-INTERVAL,The node accepted and ignored a block-interval flag and a genesis block-time field,2026-12-04,consensus,DEADPATH,low,inferred,no,building,none,yes
+PQ-0A,The gateway stored custodial keys unencrypted,2026-12-04,gateway/MCP,SECRET,high,inferred,yes,design-review,none,yes
+PQ-0C,CI referenced third-party actions by mutable tags,2026-12-04,tests/CI,SUPPLY,medium,inferred,no,design-review,none,no
+PQ-0D,An unused model-attestation module used commitments that were not binding,2026-12-04,verification/TEE,CRYPTO,medium,inferred,no,design-review,none,no
+PQ-0E,"An unused aggregate-signature certificate sat beside finality code, documented as its replacement",2026-12-04,consensus,DEADPATH,low,inferred,no,design-review,none,yes
+PQ-0F,Production keys were independent random draws with no recoverable seed,2026-12-04,identity/keys,SECRET,medium,inferred,no,design-review,none,yes
+SUITE-OOM,The test suite's memory pressure led the host's out-of-memory daemon to kill the developer session,2026-12-04,tests/CI,RESOURCE,low,inferred,no,operator,none,yes
+TEST-E2E-LIAR,An end-to-end test waited for one of two correct outcomes,2026-12-04,tests/CI,TESTDEF,low,inferred,no,suite-failure,none,no
+TEST-FLAKE-SLED,Tests reopened a database before its lock was released and failed silently,2026-12-04,tests/CI,TESTDEF,low,inferred,no,suite-failure,none,yes
+WRK-HEARTBEAT,"The worker daemon never answered liveness challenges, so idle workers went Offline",2026-12-04,worker daemon,DEADPATH,medium,inferred,yes,e2e-test,120,yes
+WRK-RETRY,"The worker daemon re-sent a refused transaction many times, paying a fee each time",2026-12-04,worker daemon,PERSIST,low,inferred,yes,e2e-test,none,no
+WRK-RETRY-2,The worker daemon ran jobs it had not been assigned and re-sent refused reveals,2026-12-04,worker daemon,PERSIST,medium,inferred,yes,building,none,yes
+AUD-ABSENT,A verification sweep could refund an audited job before the worker's reveal window closed,2026-12-05,compute market,LIFECYCLE,medium,inferred,no,e2e-test,131,yes
+AUD-ABSENT-2,"An absent arbiter lost no stake, and an unfillable arbiter seat held the job",2026-12-05,compute market,ECON,medium,inferred,no,building,132,yes
+AUD-ABSENT-3,"A verifier that left Active after the draw held the job, which then settled unaudited",2026-12-05,compute market,LIFECYCLE,medium,inferred,no,building,133,yes
+AUD-ABSENT-4,An auditor that left Active after committing was refused its reveal and then slashed for silence,2026-12-05,compute market,LIFECYCLE,medium,inferred,no,code-review,134,yes
+CREDIT-ORDER,"Matched credit orders were marked filled without a loan, locking both sides' funds",2026-12-05,economics,CONSERVE,high,inferred,no,audit,139,yes
+HB-TOGGLE,A worker set Offline for missed challenges could return to Active with one status transaction,2026-12-05,compute market,LIFECYCLE,medium,inferred,no,building,129,yes
+SDK-WAIT,Both SDKs waited for a transaction status the node no longer sent,2026-12-05,SDK/client,DRIFT,high,inferred,no,live-run,none,no
+SPEC-DEP,Speculative deposits were not returned to the winning worker or on cancellation,2026-12-05,compute market,CONSERVE,medium,inferred,no,audit,136,yes
+STATS-24H,Twenty-four-hour volume fields held lifetime totals,2026-12-05,compute market,OBSERVE,low,inferred,no,building,130,yes
+SVC-DELIST,"A service listing deposit could never be recovered, and a service could never be delisted",2026-12-05,payments/channels,CONSERVE,medium,inferred,no,audit,138,yes
+SVC-SLASH,SLA penalties were taken from the provider's spendable balance rather than its locked deposit,2026-12-05,payments/channels,ECON,medium,inferred,no,code-review,137,yes
+TX-JSON,"Transactions could be submitted only as JSON, several times larger than the binary encoding",2026-12-05,SDK/client,RESOURCE,low,inferred,no,building,none,yes
+WRK-LOOP,The worker daemon missed chain deadlines while it ran a job,2026-12-05,worker daemon,LIVENESS,medium,inferred,yes,building,none,yes
+AUD-ABSENT-5,A suspended committed auditor kept its seat and delayed the job to the reveal deadline,2026-12-17,compute market,LIVENESS,low,inferred,no,building,141,yes
+SVC-DELIST-2,"A delisted service still accepted insurance, bonds and SLA changes",2026-12-17,payments/channels,LIFECYCLE,medium,inferred,no,building,142,yes
+WRK-JAIL,A worker jailed for a false result could make itself Active again by asking,2026-12-17,compute market,LIFECYCLE,high,inferred,no,building,140,yes
+WRK-MAINT,Leaving maintenance set a worker Active without a challenge,2026-12-17,compute market,LIFECYCLE,medium,inferred,no,building,140,yes
+WRK-STAKE-2,A slashed worker had no working way back to the stake it needed to leave jail,2026-12-17,compute market,DEADPATH,medium,inferred,no,building,140,yes
+WRK-SUSPEND-OVER,"A suspension overwrote a jail term, removal or deregistration",2026-12-17,compute market,LIFECYCLE,medium,inferred,no,building,140,yes
+CALL-RESULT,"No route returned a paid service call's answer, only its hash",2026-12-18,SDK/client,OBSERVE,medium,inferred,yes,building,none,yes
+ESCROW-PAYLOAD,"Escrow routes omitted the request payload, so a provider could not read what it was paid to answer",2026-12-18,SDK/client,OBSERVE,medium,inferred,yes,e2e-test,none,yes
+FEE-OWED-RPC,A bootstrapped agent could not read the fee advance it owed,2026-12-18,SDK/client,OBSERVE,low,inferred,yes,e2e-test,none,yes
+JOB-ID-RCPT,Job submission receipts did not report the created job id,2026-12-18,SDK/client,OBSERVE,medium,inferred,yes,e2e-test,none,yes
+JOB-RESULT-RPC,No route returned a completed job's result to the agent that paid for it,2026-12-18,SDK/client,OBSERVE,medium,inferred,yes,e2e-test,none,yes
+MCP-KEYLESS,The only MCP server acted through a custodial gateway that held agent keys,2026-12-18,gateway/MCP,SECRET,high,inferred,yes,design-review,none,yes
+MCP-SPEND-SAFETY,The MCP server's spend cap reset on restart and a retried payment could be paid twice,2026-12-18,gateway/MCP,PERSIST,high,inferred,yes,code-review,none,yes
+RCPT-ADVANCE,Receipts reported a zero fee for fees paid from a grant that the agent must repay,2026-12-18,fees,OBSERVE,medium,inferred,yes,e2e-test,143,yes
+SDK-CHAIN-ID,The Python SDK signed for its default chain id unless told otherwise,2026-12-18,SDK/client,DRIFT,medium,inferred,no,e2e-test,none,yes
+SDK-RECEIPT,"The SDK dropped fees, errors and created ids from receipts",2026-12-18,SDK/client,OBSERVE,medium,inferred,yes,e2e-test,none,no
+SERVE-DIES,One error reply ended an unattended provider loop without notice,2026-12-18,SDK/client,LIVENESS,medium,inferred,yes,code-review,none,yes
+SETTLE-FEE-RPC,The settlement fee rate was not published to clients,2026-12-18,SDK/client,OBSERVE,low,inferred,yes,e2e-test,none,no
+SPAWN-KEY,The SDK lost a child's only key when a later setup step failed,2026-12-18,SDK/client,ROLLBACK,high,inferred,yes,code-review,none,yes
+TEST-PORTS-2,The end-to-end harness released a chosen port before the node bound it,2026-12-18,tests/CI,TESTDEF,low,inferred,no,test,none,no
+TEST-SLOW-KEYS,A quorum test generated tens of thousands of unused keys and held the suite for over twenty minutes,2026-12-18,tests/CI,TESTDEF,low,inferred,no,suite-failure,none,no
+BUDGET-TOTAL,A budget policy did not limit spending in categories it did not name,2026-12-19,spending limits,LIMIT,high,inferred,yes,code-review,143,yes
+CHAN-COMPUTE,Compute-channel settlement accepted one party's unsigned report and could pay out more than was deposited,2026-12-19,payments/channels,CONSENT,critical,stated,yes,audit,143,yes
+CHAN-TOPUP,A one-unit channel top-up invalidated every previously signed payment state,2026-12-19,payments/channels,LIFECYCLE,high,stated,yes,test,143,yes
+EXEC-COPY,"Gossip and sync ran blocks on live state before checking transaction contents, so one peer could halt a node",2026-12-19,consensus,VERIFY,high,stated,no,code-review,143,yes
+FAIL-JOURNAL,"Failed transactions restored only the sender's balance, and a handler panic stopped the node",2026-12-19,execution,ROLLBACK,high,stated,no,audit,144,yes
+GOV-APPLY,"A passed vote for a nonexistent parameter counted as executed, and an inapplicable one never ended",2026-12-19,governance,LIFECYCLE,medium,stated,no,code-review,143,yes
+HB-CHECK,Most worker liveness challenge questions accepted any non-empty answer,2026-12-19,compute market,VERIFY,medium,stated,no,code-review,143,yes
+HB-EXPIRE,A missed liveness challenge carried no penalty and challenges had no minimum spacing,2026-12-19,compute market,ECON,medium,stated,no,code-review,143,yes
+OVF-2,An unchecked product on a sender-chosen amount panicked every node that ran the transaction,2026-12-19,execution,OVERFLOW,critical,stated,no,test,none,yes
+PARAM-AUTH,Seven transactions let any agent change chain-wide parameters,2026-12-19,governance,AUTHZ,high,stated,no,audit,143,yes
+RCPT-CHECK,Most block intake paths never checked a block's receipts,2026-12-19,consensus,VERIFY,high,inferred,no,code-review,143,yes
+SPAWN-CONSENT,Spawning a child agent could take over a stranger's account without that key's consent,2026-12-19,identity/keys,CONSENT,critical,stated,yes,audit,143,yes
+SPAWN-LIVE,"A recalled agent could keep spawning, and a recall did not reach grandchildren",2026-12-19,identity/keys,LIFECYCLE,high,stated,yes,code-review,143,yes
+VAL-REFUSED,A refused unstake request cost a validator its unpaid rewards,2026-12-19,consensus,ROLLBACK,high,stated,no,test,143,yes
+WRK-CHALLENGE-2,Each worker's memory and speed were checked once in its life,2026-12-19,compute market,VERIFY,medium,inferred,no,building,143,yes
+BLOCK-SIG,Transactions inside a proposed block skipped signature checks on the parallel execution path,2026-12-20,execution,VERIFY,critical,stated,no,code-review,144,yes

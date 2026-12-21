@@ -1,0 +1,957 @@
+% =============================================================================
+% Apeiron Labs Working Paper RP-1
+% Compute-Denominated Money with In-Kind Redemption
+% Build: latexmk -pdf rp1-compute-money.tex   (pdflatex + bibtex)
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\linespread{1.04}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=apblue,citecolor=apblue,urlcolor=apblue]{hyperref}
+
+\definecolor{apblue}{HTML}{1F3A5F}
+\definecolor{apgrey}{HTML}{5A6472}
+\definecolor{apaccent}{HTML}{B5532A}
+
+\titleformat{\section}{\large\bfseries\color{apblue}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{apblue}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.4em}{0.5em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.3em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{apgrey}Apeiron Labs Working Paper RP-1}
+\fancyhead[R]{\small\color{apgrey}Compute-Denominated Money}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{14pt}
+
+\setlist{itemsep=0.2em,topsep=0.4em}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\CU}{\textsc{cu}}
+\newcommand{\EQ}{\textsc{eq}}
+\newcommand{\sQ}{\Sigma Q}
+
+\begin{document}
+
+% ----------------------------------------------------------------------------
+\thispagestyle{empty}
+\begin{center}
+{\small\color{apgrey}\textsc{Apeiron Labs Working Paper RP-1}\quad$\cdot$\quad November 2026}\\[1.6em]
+{\LARGE\bfseries\color{apblue} Compute-Denominated Money\\[0.25em] with In-Kind Redemption}\\[0.8em]
+{\large Non-storable backing, reflexive reserves,\\ and a capacity clearinghouse}\\[1.6em]
+{\large\textbf{Apeiron Labs}}\\[0.3em]
+{\small Working paper. Version 1.0, 27 November 2026. Not peer reviewed.}
+\end{center}
+\vspace{0.6em}
+
+\begin{abstract}
+\noindent
+We study money whose unit is a claim on computation. Computation cannot be
+stored, so an issuer of durable compute-denominated claims cannot hold the
+backing good in reserve. We make three contributions.
+\emph{First}, we classify the reserve options that remain. Under three stated
+assumptions, an on-protocol issuer can hold only its own equity token or claims
+on future production; earlier energy-money proposals took a third exit and
+made the money itself perishable.
+\emph{Second}, we analyse the own-equity option under linear price impact and
+give a closed-form condition, $\lambda R > P$, under which redemption destroys
+more net equity than the liability it retires and less than half of the marked
+reserve is realisable. The condition replaces the market-capitalisation
+heuristic of the stablecoin literature with market depth, and it relaxes the
+frictionless equity issuance assumed by existing equilibrium models.
+\emph{Third}, we describe a capacity clearinghouse that takes the remaining
+option: units are issued only against measured, bonded delivery capacity,
+$S \le m\,\sQ$, and are redeemed in compute, so the issuer never sells equity
+to meet a redemption. Delivery is enforced with machinery adapted from
+electricity capacity markets, using bonds denominated in the unit itself and
+an auction-set default penalty.
+The design does not remove run risk. It relocates the terminal risk from
+financial reflexivity to correlated non-delivery by suppliers. A payoff model
+of supplier defection shows that coverage is bound by collectible collateral:
+at the prototype's parameters the defence covers a spot-price spike of
+$1.20\times$ the index under a 90\% equity drawdown, and $1.25\times$ with its
+conditional funding legs live. We state the limits of that result, identify
+the two mechanisms that change its shape, and list what remains unverified.
+\end{abstract}
+
+\vspace{0.4em}
+\noindent{\small\textbf{Keywords:} stablecoins, endogenous collateral, in-kind
+redemption, mutual credit, capacity markets, reliability options, compute
+markets, units of account.}
+
+\vspace{0.4em}
+\noindent\rule{\textwidth}{0.3pt}
+
+% ----------------------------------------------------------------------------
+\section{Introduction}
+
+Software agents increasingly buy inference, and they budget in the unit they
+consume. A unit of account that is stable in compute terms would let such an
+agent price, borrow and settle without carrying the price risk of an unrelated
+token. Several recent systems index a token to compute prices or collateralise
+dollar credit with GPUs (\S\ref{sec:related}). None of them issues a durable,
+fungible unit against delivery capacity and redeems it in compute.
+
+The obstacle is physical. A GPU-second that is not sold is gone. A commodity
+money in the tradition of \citet{graham1937,graham1944} holds the commodity in
+a warehouse; a compute money cannot. This paper asks what an issuer can hold
+instead, what goes wrong with the obvious answer, and whether a design built on
+the remaining answer is sound.
+
+\paragraph{Contributions.} We claim a composition and one closed-form
+condition. Each component mechanism has a precedent, which we credit.
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{A reserve classification for non-storable backing}
+(\S\ref{sec:classification}). Prior energy-money proposals recognised
+non-storability and answered it by making the money expire
+\citep{technocracy1945,sgouridis2014}. We state the balance-sheet consequence
+for an issuer of \emph{durable} claims: absent a trusted external asset, the
+only reserves available are the issuer's own equity or claims on future
+production.
+\item \textbf{A depth condition for own-equity reserves}
+(\S\ref{sec:reflexive}). Under linear price impact $\lambda$, a reserve of $R$
+equity tokens at price $P$ is self-defeating when $\lambda R > P$. The
+mechanism is known qualitatively \citep{klagesmundt2021,liu2023}; the
+closed-form, depth-based statement is, to our knowledge, new, and it is the
+linear case of standard fire-sale multipliers
+\citep{brunnermeier2009,greenwood2015}.
+\item \textbf{A capacity clearinghouse} (\S\ref{sec:design}) that issues
+against measured capacity, redeems in kind, and enforces delivery with a paid
+capacity option, own-unit bonds and an auction-set penalty.
+\item \textbf{A coverage result with its limits} (\S\ref{sec:incentives}). We
+derive the largest spot-price spike under which a supplier prefers delivery to
+defection, show that it is bound one-for-one by collectible collateral, and
+report the prototype's numbers.
+\end{enumerate}
+
+\paragraph{What we do not claim.} We do not claim run immunity, a new
+mechanism for in-kind redemption or capacity-backed issuance, or empirical
+validation. No market for the unit exists. The quantitative results come from
+a deterministic payoff model, and several constants are policy choices.
+
+% ----------------------------------------------------------------------------
+\section{Reserve options when the backing good cannot be stored}
+\label{sec:classification}
+
+\subsection{Setting}
+
+An issuer creates $S$ units of money. Each unit is a claim on one unit of a
+reference basket of computation, whose market price in an outside numeraire is
+the index $\iota$. Computation is produced by suppliers (``workers'') and is
+consumed as it is produced.
+
+\begin{assumption}[Non-storable backing]\label{a:ns}
+The backing good cannot be inventoried. Output not delivered in a period is
+lost.
+\end{assumption}
+
+\begin{assumption}[Durable claims]\label{a:durable}
+A unit of money does not expire and is transferable.
+\end{assumption}
+
+\begin{assumption}[No trusted external reserve]\label{a:ext}
+The issuer operates on a ledger on which no asset issued outside the system
+can be held without a custodian the system does not control.
+\end{assumption}
+
+Assumption~\ref{a:ext} is a restriction, not a law. An issuer that accepts a
+custodian can hold dollars or Treasury bills, and live GPU-collateralised
+units do so \citep{usdai2026,gaib2026}. The external asset is then a different
+good from the liability, so the issuer carries basis risk against the compute
+price, and the unit inherits the custodian. \citet{klagesmundt2022} make the
+related point that non-custodial stablecoins can be fully stabilised only by
+adding uncorrelated assets, which are custodial today.
+
+\subsection{Classification}
+
+\begin{proposition}[Reserve classification]\label{p:class}
+Under Assumptions~\ref{a:ns}--\ref{a:ext}, every asset the issuer can hold
+against its liabilities is either (a) a token the issuer itself creates, or
+(b) a claim on future production of the backing good by identified suppliers.
+\end{proposition}
+
+\begin{proof}
+An asset on the issuer's ledger is issued inside the system or outside it.
+Assumption~\ref{a:ext} excludes assets issued outside. Assets issued inside
+are either liabilities of the issuer (its own tokens) or liabilities of other
+participants. By Assumption~\ref{a:ns} the backing good itself is not an
+asset that can be held, so a participant's liability to deliver it is a claim
+on future production. A participant's liability to deliver the issuer's own
+tokens reduces to case~(a).
+\end{proof}
+
+Proposition~\ref{p:class} is elementary. Its use is to organise the design
+space (Figure~\ref{fig:exits}). Relaxing Assumption~\ref{a:durable} gives the
+energy-certificate tradition, in which certificates lapse at the end of an
+accounting period \citep{technocracy1945} or credits expire and are issued at
+the generation rate \citep{sgouridis2014}. Relaxing Assumption~\ref{a:ext}
+gives externally reserved units. Keeping all three leaves own-equity reserves,
+analysed next, and claims on production, which is the design of
+\S\ref{sec:design}. Graham's plan is the counterfactual: his basket was chosen
+to be durable and cheap to store, so the issuer's assets were goods and not
+claims on itself \citep{mehrling2007,telles2023}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=apblue,rounded corners=2pt,align=center,font=\small,
+              minimum height=1.05cm,text width=3.2cm,inner sep=4pt},
+  root/.style={box,fill=apblue!8,text width=5.2cm},
+  lab/.style={font=\scriptsize\color{apgrey},align=center},
+  >={Stealth[length=2mm]}]
+\node[root] (r) at (0,0) {Durable money backed by a\\ non-storable good};
+\node[box] (a) at (-5.85,-2.3) {Perishable money\\{\scriptsize(drop durability)}};
+\node[box] (b) at (-1.95,-2.3) {External reserve\\{\scriptsize(accept a custodian)}};
+\node[box] (c) at (1.95,-2.3) {Own-equity reserve\\{\scriptsize(reflexive, \S\ref{sec:reflexive})}};
+\node[box,fill=apaccent!10,draw=apaccent] (d) at (5.85,-2.3) {Claims on production\\{\scriptsize(clearinghouse, \S\ref{sec:design})}};
+\draw[->] (r.south) -- ++(0,-0.45) -| (a.north);
+\draw[->] (r.south) -- ++(0,-0.45) -| (b.north);
+\draw[->] (r.south) -- ++(0,-0.45) -| (c.north);
+\draw[->] (r.south) -- ++(0,-0.45) -| (d.north);
+\node[lab,below=0.1cm of a] {Energy certificates;\\expiring energy credits};
+\node[lab,below=0.1cm of b] {Dollar-reserved and\\index-linked vault units};
+\node[lab,below=0.1cm of c] {Seigniorage shares;\\dual-token designs};
+\node[lab,below=0.1cm of d] {Mutual credit;\\capacity forwards};
+\end{tikzpicture}
+\caption{The four exits from non-storability. The first two relax an
+assumption; the last two are the cases of Proposition~\ref{p:class}.}
+\label{fig:exits}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+\section{The own-equity reserve and the depth condition}
+\label{sec:reflexive}
+
+\subsection{Model}
+
+The issuer holds $R$ units of its own equity token \EQ, with market price $P$
+in the numeraire. Redemptions are met by selling \EQ. Sales have permanent
+linear price impact: after selling $q$ units the price is $P-\lambda q$, where
+$\lambda>0$ is the inverse of market depth. Proceeds from selling $q$ units
+are
+\begin{equation}
+\Pi(q) \;=\; \int_0^q (P-\lambda x)\,dx \;=\; Pq-\tfrac{1}{2}\lambda q^2 .
+\label{eq:proceeds}
+\end{equation}
+Write $A=PR$ for marked reserve value, $L=\iota S$ for liabilities,
+$E=A-L$ for net equity, $c=A/L$ for the coverage ratio and
+\[
+\kappa \;=\; \frac{\lambda R}{P}
+\]
+for the price impact of liquidating the whole reserve, as a fraction of the
+price.
+
+\subsection{Results}
+
+\begin{proposition}[Realisable reserve]\label{p:cap}
+The most the issuer can raise by selling reserve tokens is
+$\Pi(\min\{R,P/\lambda\})$. If $\kappa>1$ this equals $P^2/(2\lambda)$, which
+is less than $\tfrac12 PR$.
+\end{proposition}
+
+\begin{proof}
+$\Pi$ is concave with maximum at $q^\ast=P/\lambda$, where the marginal price
+reaches zero. If $R\le q^\ast$ the constraint $q\le R$ binds. Otherwise the
+maximum is $\Pi(q^\ast)=P^2/(2\lambda)$, and $P^2/(2\lambda)<PR/2$ exactly
+when $P/\lambda<R$.
+\end{proof}
+
+\begin{proposition}[Marginal redemption]\label{p:marginal}
+Redeeming a marginal amount $dS$ of money at par by selling reserve tokens
+changes marked assets and net equity by
+\begin{equation}
+dA=-\iota\,dS\,(1+\kappa),\qquad dE=-\kappa\,\iota\,dS .
+\label{eq:marginal}
+\end{equation}
+Consequently:
+\begin{enumerate}[label=(\alph*)]
+\item the coverage ratio of the remaining holders falls if and only if
+$c<1+\kappa$;
+\item the net equity destroyed exceeds the liability retired if and only if
+$\kappa>1$, that is, $\lambda R>P$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+To raise $\iota\,dS$ the issuer sells $dq=\iota\,dS/P$ tokens to first order.
+Then $dR=-dq$ and $dP=-\lambda\,dq$, so
+$dA=P\,dR+R\,dP=-P\,dq\,(1+\lambda R/P)=-\iota\,dS\,(1+\kappa)$. Liabilities
+fall by $\iota\,dS$, giving $dE$. For (a), $dc/c=dA/A-dL/L
+=\iota\,dS\,[\,1/L-(1+\kappa)/A\,]$, which is negative exactly when
+$c<1+\kappa$. Part (b) compares $|dE|$ with $\iota\,dS$.
+\end{proof}
+
+\begin{corollary}[Equivalent readings of $\lambda R>P$]\label{c:equiv}
+The following are equivalent: (i) $\lambda R>P$; (ii) liquidating the whole
+reserve drives the token price to zero before the reserve is exhausted; (iii)
+less than half of the marked reserve is realisable; (iv) each unit of money
+redeemed destroys more than one unit of net equity.
+\end{corollary}
+
+\paragraph{Interpretation.} Part (a) of Proposition~\ref{p:marginal} is the
+run condition. With no impact ($\kappa=0$), redeeming at par raises the
+coverage of those who remain whenever $c>1$, so there is no first-mover
+advantage. With impact, every redemption lowers their coverage whenever
+$c<1+\kappa$. A reserve that is large relative to depth therefore creates a
+first-mover advantage even when it is over-collateralised at marked prices.
+For a new network the protocol reserve is typically a large share of the
+float and depth is thin, so $\kappa>1$ is the expected regime at launch and
+not a tail case.
+
+\paragraph{Relation to prior work.} \citet{liu2023} give the qualitative
+condition for the Terra system, that conversion must not feed back
+significantly on the equity token's price, and use the ratio of stablecoin
+supply to equity market capitalisation as the indicator of fragility. Our
+condition substitutes depth $1/\lambda$ for capitalisation. Depth is usually
+far smaller than capitalisation, which is consistent with runs that begin
+well before capitalisations cross. \citet{klagesmundt2021} describe the sale
+of governance tokens to cover shortfalls and note that the market for them
+can be illiquid, without a threshold. The equilibrium model of
+\citet{davernas2022} assumes equity can be issued continuously at no
+substantial cost and abstracts from how dilution is executed; its failure
+condition is one of solvency. \citet{limayer2021} impose constant issuance
+costs, which cannot produce a threshold that depends on sale size. The
+condition here relaxes that frictionless assumption. Algebraically it is the
+statement $\kappa>1$ in the family of impact multipliers used for fire sales
+\citep{brunnermeier2009,greenwood2015}; the corporate-finance analogue of the
+phenomenon is floating-price convertible debt \citep{hillion2004}. We
+therefore present it as a sharpening of a known mechanism, applied to the
+reserve that Proposition~\ref{p:class} forces.
+
+\begin{remark}[Scope]\label{r:linear}
+The results assume linear, permanent impact with constant $\lambda$ and no
+strategic response by other holders of \EQ. Anticipatory selling by those
+holders, which \citet{liu2023} document, makes the realised condition
+stricter. With exponential impact $P e^{-\lambda q}$ total proceeds are
+bounded by $P/\lambda$ for any reserve size, so a depth cap of the same kind
+survives the change of functional form.
+\end{remark}
+
+% ----------------------------------------------------------------------------
+\section{A capacity clearinghouse}
+\label{sec:design}
+
+The remaining case of Proposition~\ref{p:class} is a reserve made of claims on
+production. Institutions that have cleared non-storable or unstored
+production for long periods are mutual-credit systems. The WIR Bank has issued
+credit without a monetary base since 1934 \citep{stodder2009,stodder2016}, and
+the managers of Sardex write that the goods a member will sell over the
+following year ``constitute the backing'' for its credits
+\citep{fleischman2020}. We adapt that structure to a single metered good.
+
+\subsection{The unit}
+
+The unit, \CU, is an indexed unit of account in the sense of
+\citet{shiller1998}: one \CU{} is a constant claim on a reference basket of
+settled computation. Its value in the numeraire is a chained, matched-model
+price index computed each epoch from settled prices, so that a model is
+compared only with itself across adjacent epochs and capability improvement
+enters through expenditure weights. The unit is stable in compute and floats
+in fiat (\S\ref{sec:numeraire}).
+
+\subsection{Issuance against measured capacity}
+
+A bonded worker $i$ signs a standing obligation to deliver up to $Q_i$ units
+of basket computation per window on demand at the index rate. The
+clearinghouse advances $m\,Q_i$ units of \CU{} against it, with issuance
+margin $m\in(0,1)$. The supply invariant is
+\begin{equation}
+S \;\le\; m\,\sQ, \qquad \sQ=\textstyle\sum_i Q_i .
+\label{eq:supply}
+\end{equation}
+Two features distinguish this from mutual credit as practised. Limits in WIR
+and Sardex derive from credit history or turnover; here the limit derives
+from capacity. And $Q_i$ is \emph{measured}: it is the capacity the worker
+has demonstrably delivered over a trailing window, sampled at unpredictable
+times, decaying when the worker is idle and decaying sharply when it misses
+an assigned delivery. A self-declared figure serves only as a ceiling. The
+reason is that under \eqref{eq:supply} attesting capacity creates money, so
+attestation must meet the standard of a mint and not of a job auction.
+
+\subsection{In-kind redemption}
+
+One \CU{} redeems for one unit of basket computation at an assigned worker.
+This is the primary redemption leg and it is never suspended. A residual leg
+that pays in \EQ{} is rate-limited and junior.
+
+\begin{proposition}[Quantity sufficiency]\label{p:quantity}
+Suppose \eqref{eq:supply} holds and workers deliver. Then the entire
+outstanding supply can be redeemed in kind within one window using at most a
+fraction $m$ of aggregate capacity. If each worker may be assigned at most
+$s\,Q_i$ of redemption per window, the entire supply can be redeemed within
+$\lceil m/s\rceil$ windows.
+\end{proposition}
+
+\begin{proof}
+Total claims are $S\le m\,\sQ$ and aggregate capacity per window is $\sQ$.
+With the per-worker cap, deliverable redemption per window is $s\,\sQ$, and
+$S/(s\,\sQ)\le m/s$.
+\end{proof}
+
+\begin{proposition}[Market clearing of a run]\label{p:clearing}
+Let $u\in(0,1]$ be the share of capacity bought by organic demand per window.
+If every holder offers its units for sale and buyers of compute absorb them
+in place of ordinary purchases, the supply clears in at most $m/u$ windows.
+A holder with per-window discount rate $r$ accepts a price discount of
+approximately $r\,m/u$ to exit at the front of that queue.
+\end{proposition}
+
+\begin{proof}
+Organic purchases per window are $u\,\sQ$ and the supply offered is at most
+$m\,\sQ$. A unit below par is compute at a discount to any buyer who would
+purchase compute anyway, so it is preferred to a spot purchase. The discount
+is the time value of the wait.
+\end{proof}
+
+For illustration, with $m=0.5$, $u=0.2$ and one-day windows the supply clears
+in $2.5$ days, and a holder discounting at 50\% per year accepts about
+$35$~basis points. The sign of the feedback also changes. Under an own-equity
+reserve, redemption sells the backing and lowers coverage
+(Proposition~\ref{p:marginal}). Here a unit trading below par is cheap
+compute, which raises demand for the unit.
+
+\paragraph{What this removes and what it does not.} Because the issuer sells
+nothing to meet a redemption, $\lambda$ does not enter the primary channel.
+Evidence from funds supports the mechanism: funds that reserve the right to
+redeem in kind see smaller outflows after poor performance, because the
+liquidation cost falls on the redeemer \citep{agarwal2023}, and in bond
+exchange-traded funds the delivery of securities to intermediaries buffers
+the fund from fire sales \citep{shim2021}. The same literature shows the
+stress moves and does not vanish: it appears as a discount on the claim or as
+strain on the intermediary taking delivery \citep{koont2022,pan2017}. For
+compute, a redeemer who cannot use the computation must resell the unit, so a
+run lands on the unit's discount to par and on the spot price.
+Propositions~\ref{p:quantity} and~\ref{p:clearing} are conditional on
+delivery and on $u>0$. Section~\ref{sec:incentives} addresses delivery.
+
+\subsection{Delivery enforcement}
+
+The standing obligation is a written option. A worker is tempted to break it
+when spot prices rise above the index. Four mechanisms compose.
+\begin{enumerate}[label=(\arabic*)]
+\item \textbf{Capacity retainer.} The worker is paid a standing premium in
+\CU{} for carrying the obligation, funded only from underwriting premiums and
+redemption fees and pro-rated when that fund is short. This is the
+reliability-option structure of electricity markets, in which physical
+capacity is bundled with an option to supply above a strike
+\citep{vazquez2002,cramton2008,cramton2013}.
+\item \textbf{Congestion compensation to the deliverer.} During a detected
+scarcity regime a surcharge paid by the redeemer is escrowed and released to
+the worker that delivers. PJM's capacity-performance design likewise pays
+non-performance charges to over-performers \citep{pjm2023}.
+\item \textbf{Own-unit bond and auction-set penalty.} A bond denominated in
+\CU{} is posted at underwriting and forfeited on default. The defaulted
+obligation is re-procured in a uniform-price batch auction and the defaulter
+is charged the clearing cost, up to what the clearinghouse holds.
+\item \textbf{Exclusion.} A defaulter is excluded for a period and loses
+accumulated standing.
+\end{enumerate}
+Two elements differ from the electricity precedents. The bond is denominated
+in the good's own unit, so its value in compute terms does not fall when the
+equity token does. And the penalty is discovered by auction and not set
+administratively from an estimated cost of new entry.
+
+\subsection{Prototype}
+
+The design is implemented as a prototype in the Apeiron runtime. Units are
+held in a ledger whose mint and burn operations consume linear proof objects,
+so that issuance without a matching debit or capacity warrant does not
+compile, and a conservation invariant is checked on every mutation.
+Table~\ref{tab:params} lists the parameters used in \S\ref{sec:incentives}.
+The prototype has not been deployed on a public network and no market for the
+unit exists.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Parameter & Symbol & Prototype value \\
+\midrule
+Issuance margin & $m$ & 0.50 \\
+Performance bond (share of advance, in \CU) & $b$ & 0.20 \\
+Per-worker redemption service cap (share of $Q$ per window) & $s$ & 0.125 \\
+Underwriting premium (share of each draw) & & 1.00\% \\
+Capacity retainer (share of advance per window, if funded) & & 0.50\% \\
+Base redemption fee & & 0.25\% \\
+Congestion surcharge ceiling & & 5.00\% \\
+Capacity retained after an idle window & & 75\% \\
+Capacity retained after a missed delivery & & 25\% \\
+Consecutive misses before default & & 3 \\
+Index band per epoch, base / verified-scarcity ceiling & & 5\% / 10\% \\
+\bottomrule
+\end{tabular}
+\caption{Prototype parameters. All are policy choices, not derived optima.}
+\label{tab:params}
+\end{table}
+
+% ----------------------------------------------------------------------------
+\section{Delivery incentives under correlated stress}
+\label{sec:incentives}
+
+In-kind redemption replaces the question ``can the issuer sell enough
+equity?'' with the question ``will suppliers deliver?''. The hard case is
+correlated: a demand spike raises spot prices above the band-limited index at
+the same time as the equity token falls. Any deterrent denominated in the
+equity token is then worth least when the temptation is greatest.
+
+\subsection{Payoff model}
+
+Normalise a worker's committed capacity to $Q=1$. In a window it is assigned
+redemption obligations of size $q$. Spot trades at $\sigma\ge1$ times the
+index. A fraction $\beta\in[0,1)$ of the gap has been closed by index
+adjustment. If the worker defects it sells $q$ at spot and still owes $q$.
+The clearinghouse can collect at most the collateral it holds,
+\[
+C \;=\; b\,a+e ,
+\]
+where $a$ is the worker's outstanding advance ($a=m$ when fully drawn), $b$
+the bond rate and $e$ pending earnings in escrow. By defecting, the worker
+also forgoes the retainer $\rho$ and congestion payment $\gamma$ for the
+window and loses franchise value $F$, future income from participation
+quoted at unstressed prices. Franchise value is denominated in the equity
+token, so under a drawdown $\delta\in[0,1]$ it is worth $(1-\delta)F$. The
+gain from defection is
+\begin{equation}
+G(\sigma)\;=\;q\,(\sigma-1)(1-\beta)\;-\;C\;-\;\rho\;-\;\gamma\;-\;(1-\delta)F .
+\label{eq:gain}
+\end{equation}
+
+Two modelling choices matter. Franchise value is marked at the stressed
+price. And the penalty is capped at $C$: the auction-discovered
+re-procurement cost during a spike is at least the spike premium, so an
+uncapped penalty would make defection unprofitable by construction, which
+would be an artefact. A claim beyond $C$ is unsecured against a party that
+has left.
+
+\begin{proposition}[Coverage frontier]\label{p:frontier}
+The worker weakly prefers delivery if and only if $\sigma\le\sigma^\ast$,
+where
+\begin{equation}
+\sigma^\ast \;=\; 1+\frac{b\,a+e+\rho+\gamma+(1-\delta)F}{q\,(1-\beta)} .
+\label{eq:frontier}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+$G$ is increasing and affine in $\sigma$; solve $G(\sigma^\ast)=0$.
+\end{proof}
+
+\begin{corollary}\label{c:shape}
+Set $e=\rho=\gamma=F=\beta=0$ to isolate the bond.
+\begin{enumerate}[label=(\alph*)]
+\item If the whole advance can be called in one window ($q=a=m$), then
+$\sigma^\ast=1+b$, independent of $m$. Covering a spike of $2\times$ requires
+$b=1$, at which point the advance is fully collateralised and is no longer
+credit.
+\item If per-window service is capped at $s<m$ ($q=s$, $a=m$), then
+$\sigma^\ast=1+b\,m/s$ for the front window.
+\item If only a share $S_d/S$ of supply is redeemable on demand, the rest
+being term-locked ($q=m\,S_d/S$), then $\sigma^\ast=1+b\,S/S_d$.
+\end{enumerate}
+\end{corollary}
+
+Part (a) is the central negative result. Raising the bond buys coverage one
+for one, and adjusting the issuance margin buys none, because $m$ scales the
+temptation and the collateral together. Parts (b) and (c) are the two
+mechanisms that change the slope without adding capital: spreading service
+over windows, and matching the duration of liabilities to capacity
+(Figure~\ref{fig:frontier}). Mutualising losses across workers does not
+appear in \eqref{eq:frontier}. It covers idiosyncratic default, and in the
+correlated case the members who would be assessed are the ones being
+tempted.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.78\textwidth,height=6.2cm,
+  xlabel={Bond rate $b$ (share of advance)},
+  ylabel={Covered spike $\sigma^\ast$},
+  xmin=0,xmax=0.5,ymin=1,ymax=3.05,
+  xtick={0,0.1,0.2,0.3,0.4,0.5},
+  ytick={1,1.5,2,2.5,3},
+  grid=major,grid style={gray!25},
+  legend style={at={(0.02,0.98)},anchor=north west,font=\footnotesize,draw=none,fill=white,fill opacity=0.85,text opacity=1},
+  legend cell align=left,
+  tick label style={font=\footnotesize},label style={font=\small}]
+\addplot[apblue,very thick,domain=0:0.5,samples=2]{1+x};
+\addlegendentry{(a) whole advance callable, $q=m$}
+\addplot[apaccent,very thick,dashed,domain=0:0.5,samples=2]{1+2*x};
+\addlegendentry{(c) half of supply term-locked}
+\addplot[apgrey,very thick,dotted,domain=0:0.5,samples=2]{1+4*x};
+\addlegendentry{(b) service cap $s=m/4$, front window}
+\addplot[only marks,mark=*,mark size=2pt,apblue] coordinates {(0.2,1.2)};
+\addplot[only marks,mark=*,mark size=2pt,apaccent] coordinates {(0.2,1.4)};
+\addplot[only marks,mark=*,mark size=2pt,apgrey] coordinates {(0.2,1.8)};
+\draw[gray!60,thin] (axis cs:0.2,1) -- (axis cs:0.2,3.05);
+\end{axis}
+\end{tikzpicture}
+\caption{Coverage frontier from Corollary~\ref{c:shape}, bond term only.
+Markers show the prototype bond rate $b=0.20$. Lines (b) and (c) are
+first-order analytical results and have not been simulated.}
+\label{fig:frontier}
+\end{figure}
+
+\subsection{Reported coverage}
+
+Table~\ref{tab:coverage} reports $\sigma^\ast$ from the prototype's payoff
+model, which implements \eqref{eq:gain} in integer basis points with a
+1\%-step search and pins each number with a regression test. All rows assume
+a 90\% equity drawdown, $q=a=m=0.5$, and $F=0.02$ at unstressed prices.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}p{0.62\textwidth}r@{}}
+\toprule
+Case & $\sigma^\ast$ \\
+\midrule
+Guaranteed floor: bond only; retainer fund empty, scarcity detector cold & 1.20 \\
+Funded: retainer paid and congestion surcharge active & 1.25 \\
+Window after a slash, floor (bond exhausted, fund empty) & 1.00 \\
+Window after a slash, funded, no bond replenishment & 1.05 \\
+Window after a slash, funded, retainer swept into the bond & 1.06 \\
+\bottomrule
+\end{tabular}
+\caption{Largest covered spot spike as a multiple of the index, from the
+prototype payoff model. Not market data.}
+\label{tab:coverage}
+\end{table}
+
+The numbers are modest and we report them as such. At the shipped parameters
+the defence holds against a 20--25\% gap between spot and index and fails
+beyond it. The fundable retainer and the capped surcharge together add five
+points; they cannot add much more without being paid from reserves, which
+would make the guarantee a promise the network funds for itself. By
+Corollary~\ref{c:shape}(b), the per-worker service cap in
+Table~\ref{tab:params} raises front-window coverage to about $1.8$ to first
+order, with index adjustment narrowing the gap in later windows. That figure
+is analytical and is not validated by simulation.
+
+\paragraph{Calibration.} Electricity markets show what correlated
+non-delivery looks like and how penalty regimes behave in it. During Winter
+Storm Elliott in December 2022, PJM assessed non-performance charges that
+reports put at roughly \$1.8~billion, close to half of a year's capacity
+revenue, with about a quarter of capacity unexpectedly unavailable at the
+peak; the charges were later reduced by about a third in a negotiated
+settlement and were not collected in full \citep{pjm2023}. Penalties under
+correlated stress are capped, renegotiated and partly defaulted. The cap $C$
+in \eqref{eq:gain} is the same structure adopted in advance: the model does
+not count a penalty that cannot be collected.
+
+\subsection{Manipulating the scarcity signal}
+
+Widening the index band under verified scarcity narrows the gap that tempts
+defection, but it creates an attack: suppliers could withhold capacity to
+manufacture scarcity, move the index, and collect congestion payments. The
+prototype model prices this. Extraction is bounded by
+$m\,[(1+B)^{k}-1]$ per unit of capacity for band $B$ and $k$ epochs before a
+freeze, about 7.9\% of one window's capacity value at $B=5\%$, $k=3$, plus
+the surcharge. Cost is the forgone margin on withheld capacity over the
+whole period plus an unrecoverable share of any wash fees. Over an
+adversarial grid of market conditions, the widest band at which cost exceeds
+twice the extraction is 19\% per epoch; the prototype ceiling of 10\% keeps
+the worst grid point above a factor of three. One corner is not covered by
+this bound: an attacker whose withheld capacity has near-zero operating
+margin, in a market already close to the scarcity threshold. There the
+defence is the capital cost of owning the withheld share and the decay of
+measured capacity, neither of which the model prices.
+
+% ----------------------------------------------------------------------------
+\section{The numeraire}
+\label{sec:numeraire}
+
+``Compute-denominated'' is not one design, and the choice of what the unit
+names decides who will hold it. Prices of inference at fixed capability have
+fallen by one to nearly three orders of magnitude per year depending on the
+capability milestone \citep{epoch2025}. A unit redeemable for a fixed
+quantity of such inference keeps constant purchasing power over compute and
+loses value against anything priced in dollars at that rate. Rental prices of
+a fixed GPU model have behaved differently and have at times risen. A unit
+naming hardware time and a unit naming delivered capability therefore drift
+in opposite directions against fiat.
+
+\CU{} follows a chained, matched-model index of settled prices. It is
+stable in compute and floats down in fiat as compute cheapens. Three
+consequences follow, and we state them as properties and not as advantages.
+Productivity gains accrue to buyers of compute and not to holders of the
+unit, so the unit is a poor store of fiat value by design. Debt denominated
+in the unit is naturally hedged for a borrower whose costs are compute and
+unhedged for one whose revenue is not compute-linked. And the unit does not
+remove scarcity pricing: a demand spike raises its fiat value, bounded per
+epoch by the band, and there is no physical ceiling on that movement.
+
+Index construction is a first-order risk. Commercial GPU-rental indices now
+exist and futures on them have been specified \citep{cme2026}, and published
+index levels from different providers have been reported to diverge widely.
+The prototype hardens its index in three ways: a solicited stream of binding
+quotes, so that a below-cost quote costs the quoter real energy; a floor at
+engineering cost; and delayed, weight-capped entry of new models, the
+overlap-pricing remedy used for new goods in consumer price indices. These
+bound manipulation; they do not make the index an oracle of fair value.
+
+% ----------------------------------------------------------------------------
+\section{Related work}
+\label{sec:related}
+
+Table~\ref{tab:novelty} summarises how each claim relates to prior work.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.26\textwidth}@{}}
+\toprule
+Claim & Closest prior work & What we add \\
+\midrule
+Non-storable backing leaves own equity or production claims as reserves
+& Non-storability recognised, answered by expiry \citep{technocracy1945,sgouridis2014}; endogenous collateral \citep{klagesmundt2020}; need for uncorrelated custodial assets \citep{klagesmundt2022}
+& The balance-sheet inference, with its assumptions stated \\
+\addlinespace
+$\lambda R>P$
+& Qualitative mechanism \citep{klagesmundt2021,liu2023}; linear-impact multipliers \citep{brunnermeier2009,greenwood2015}; frictionless issuance assumed \citep{davernas2022}
+& Depth in place of capitalisation; closed form; coverage dynamics $c<1+\kappa$ \\
+\addlinespace
+Issuance against measured, bonded capacity
+& Mutual credit \citep{stodder2016,fleischman2020}; capacity budgets \citep{technocracy1945}; dated capacity tokens \citep{openmesh2026}; capacity guarantors \citep{gcx2024}
+& One fungible perpetual unit; measured cap with margin $m$ \\
+\addlinespace
+In-kind redemption
+& Funds and ETFs \citep{agarwal2023,shim2021}; energy-backed credits \citep{sgouridis2014}
+& Its use to remove the equity-sale channel \\
+\addlinespace
+Delivery enforcement
+& Reliability options \citep{vazquez2002,cramton2008}; capacity performance \citep{pjm2023}
+& Own-unit bonds; auction-set penalty; transplant to compute \\
+\addlinespace
+Residual is correlated non-delivery
+& Elliott \citep{pjm2023}; correlated reserves \citep{ieo2004}
+& Nothing; used as calibration \\
+\bottomrule
+\end{tabularx}
+\caption{Claims and precedents.}
+\label{tab:novelty}
+\end{table}
+
+\paragraph{Commodity-reserve and energy money.} The commodity-reserve
+tradition of \citet{graham1937,graham1944} and \citet{hayek1943} restricted
+itself to storable goods, and \citet{friedman1951} treated storage as a
+resource cost. Energy-money proposals confronted non-storability directly
+and chose perishable money \citep{technocracy1945,sgouridis2014}; see also
+\citet{gautschi2022}. A recent pricing paper notes that GPU-hours cannot be
+carried forward and uses the fact for asset pricing only
+\citep{computepricing2026}.
+
+\paragraph{Stablecoin stability.} \citet{klagesmundt2020} classify collateral
+as exogenous, endogenous or implicit, and \citet{sams2015} introduced the
+equity-absorbs-contraction design. Formal run and stability models include
+\citet{klagesmundt2021,klagesmundt2022}, \citet{davernas2022},
+\citet{limayer2021}, \citet{uhlig2022} and \citet{ma2025}; \citet{liu2023}
+give the empirical anatomy of the Terra collapse. None of those we read
+states a reserve-versus-depth threshold, and none connects the choice of
+backing to storability.
+
+\paragraph{Compute-linked units.} GPU-collateralised synthetic dollars are
+dollar credit secured on hardware and its cash flows, redeemed in dollar
+assets \citep{usdai2026,gaib2026}. Decentralised compute networks price work
+in dollars and use a native token as a burn sink
+\citep{akash2026,render2023}. \citet{clawcoin2026} propose a
+compute-cost-indexed unit of account with a collateral-backed mint-and-redeem
+vault, coverage thresholds and rate limits. By its authors' description it
+is the externally reserved exit of Figure~\ref{fig:exits}: it shares our
+choice of numeraire and differs in what stands behind the unit. The nearest
+built mechanism we know of is the capacity token described by
+\citet{openmesh2026}: a claim on a stated amount of compute in a stated
+delivery quarter, minted against verified capacity with a slashable bond and
+burned on metered delivery. It is a dated forward on a specific hardware
+class priced in a dollar stablecoin, with a bond in dollar value; \CU{} is a
+single perpetual unit redeemable across workers with a bond in its own unit.
+A 2024 proposal for a compute-hour exchange includes guarantors who prove
+capacity and ensure delivery \citep{gcx2024}, and \citet{xing2026} designs futures on a
+standardised inference token; neither proposes redeemable money.
+
+\paragraph{Unit of account, currency boards.} The separation of unit of
+account from settlement asset follows \citet{shiller1998}. A currency board
+with an external reserve of higher quality than its liabilities has proved
+durable \citep{hkma2024}; one whose effective reserve was exposed to the
+same sovereign as its liabilities was not \citep{ieo2004}. A capacity-backed
+unit has a reserve of the second kind, in that its reserve is its own
+suppliers' future delivery. We regard this as the correct way to describe
+its residual risk.
+
+% ----------------------------------------------------------------------------
+\section{Limitations and open problems}
+\label{sec:limits}
+
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Correlated non-delivery is not eliminated.} Above
+$\sigma^\ast$ rational workers defect, redemption falls to the junior leg,
+and holders take a disclosed pro-rata reduction in service. Own-unit bonds
+avoid collecting a devalued token from an insolvent supplier; they cannot
+create capacity when all suppliers fail together.
+\item \textbf{No outside capital.} Reinsurance escapes correlation by
+importing capital from outside the correlated pool. Under
+Assumption~\ref{a:ext} there is no outside, so mutualisation raises a
+constant and does not change the shape of the frontier.
+\item \textbf{Thin re-delivery auctions.} Replacement supply is scarcest
+when the auction must clear. The penalty is capped at held collateral for
+that reason, and the auction's behaviour under stress is untested.
+\item \textbf{The quantity gate.} Measured capacity can still be inflated by
+capacity that is attested but not dedicated, or brought online briefly.
+Decay rules bound this; we have no formal bound comparable to the one for
+the index band.
+\item \textbf{Heterogeneity.} Compute is not homogeneous. If redemption can
+be steered to particular hardware classes or regions, the fractional-basket
+problem of bond exchange-traded funds reappears \citep{koont2022}.
+\item \textbf{Model scope.} Section~\ref{sec:reflexive} assumes linear
+impact and non-strategic equity holders. Section~\ref{sec:incentives} is a
+one-window payoff comparison for a representative worker with no dynamics,
+no heterogeneity and no equilibrium effect of defection on spot prices. An
+agent-based or game-theoretic treatment is future work.
+\item \textbf{No market evidence.} The unit does not trade. Demand for a
+unit that depreciates against fiat is assumed, not shown.
+\item \textbf{Legal classification} of a compute-redeemable claim is outside
+our scope.
+\item \textbf{Host system.} The prototype's guarantees inherit the
+correctness of the ledger it runs on. That system is under active
+development and has not been independently audited.
+\end{enumerate}
+
+% ----------------------------------------------------------------------------
+\section{Conclusion}
+
+Non-storability forces a choice that earlier proposals made implicitly. An
+issuer of money backed by a perishable good can make the money perishable,
+accept an external custodian, hold its own equity, or hold claims on
+production. We showed that the equity option is self-defeating once the
+reserve exceeds market depth, and described a design built on the last
+option that removes the issuer's forced sale by redeeming in the good
+itself. The price of that removal is a different risk, that suppliers
+decline to deliver under correlated stress, which capacity-market machinery
+bounds and does not eliminate. At the parameters we tested the bound is
+narrow. The two mechanisms that widen it without new capital, paced service
+and duration matching, are the most important items to simulate next.
+
+\section*{Acknowledgements and disclosures}
+\addcontentsline{toc}{section}{Acknowledgements and disclosures}
+{\small
+This paper describes a system designed and prototyped by Apeiron Labs, which
+has a commercial interest in it. The literature review and the drafting of
+this manuscript were carried out with the assistance of an AI system; Apeiron
+Labs is responsible for all claims. The paper has not been peer reviewed.}
+
+% ----------------------------------------------------------------------------
+\appendix
+
+\section{Notation}
+\label{app:notation}
+{\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$S$ & units of money outstanding \\
+$\iota$ & index price of one unit of basket computation \\
+$R,\;P$ & reserve of equity tokens; equity token price \\
+$\lambda$ & price impact per equity token sold (inverse depth) \\
+$\kappa=\lambda R/P$ & impact of liquidating the whole reserve, relative to price \\
+$A,\;L,\;E,\;c$ & marked assets $PR$; liabilities $\iota S$; net equity; coverage $A/L$ \\
+$Q_i,\;\sQ$ & measured capacity of worker $i$ per window; aggregate \\
+$m$ & issuance margin \\
+$s$ & per-worker redemption service cap, share of $Q$ per window \\
+$u$ & organic utilisation of capacity per window \\
+$q,\;a$ & obligation callable in a window; outstanding advance \\
+$b,\;e$ & bond rate on the advance; pending earnings in escrow \\
+$\rho,\;\gamma$ & retainer and congestion payment per window \\
+$F,\;\delta$ & franchise value at unstressed prices; equity drawdown \\
+$\sigma,\;\beta$ & spot-to-index multiple; share of the gap closed by the index \\
+$B,\;k$ & index band per epoch; epochs before a freeze \\
+\bottomrule
+\end{tabular}}
+
+\section{Source verification status}
+\label{app:sources}
+
+{\small
+A novelty claim is only as good as the search behind it. We record what was
+read.
+
+\paragraph{Read in full or in the cited working-paper version.}
+\citet{mehrling2007}; \citet{technocracy1945} (the energy-certificate
+section); \citet{sgouridis2014}; \citet{stodder2016}; \citet{fleischman2020};
+\citet{klagesmundt2021,klagesmundt2022,klagesmundt2020}; \citet{liu2023}
+(conference draft); \citet{davernas2022} (September 2022 draft);
+\citet{limayer2021} (December 2021 draft); \citet{ma2025} (2023 draft);
+\citet{brunnermeier2009}; \citet{greenwood2015} (2011 draft);
+\citet{hillion2004} (2001 working paper).
+
+\paragraph{Read in part, or from abstract and landing page.}
+\citet{uhlig2022}; \citet{agarwal2023}; \citet{shim2021}; \citet{koont2022};
+\citet{pan2017}; \citet{stodder2009}; \citet{cramton2008};
+\citet{vazquez2002}; \citet{clawcoin2026}; \citet{xing2026};
+the compute-exchange and compute-pricing preprints
+\citep{gcx2024,computepricing2026}; \citet{gautschi2022};
+\citet{epoch2025}; project documentation
+\citep{usdai2026,gaib2026,akash2026,render2023,openmesh2026,cme2026}.
+
+\paragraph{Cited from secondary accounts; to be read before external
+submission.} \citet{graham1937,graham1944}; \citet{hayek1943};
+\citet{friedman1951}; \citet{telles2023} is the secondary source for these.
+Figures for Winter Storm Elliott are taken from press reports of
+\citet{pjm2023} and from PJM communications, not from the report text.
+
+\paragraph{Known gaps.} The published versions of \citet{davernas2022} and
+the retitled 2025 version of \citet{limayer2021} were not accessible and may
+have added an equity-market friction. Forward citations were screened on
+titles and abstracts only. The full text of \citet{clawcoin2026} should be
+checked for what its vault holds and what it pays on redemption, and the
+launch status and peg of \citet{openmesh2026} should be confirmed beyond its
+landing page. We did not survey earlier ``computation as money'' proposals
+such as proof-of-useful-work currencies. If either of the two systems above
+proves to redeem a fungible compute unit in kind across providers, the
+contribution of this paper narrows to
+\S\S\ref{sec:classification}--\ref{sec:reflexive} and the enforcement
+analysis.}
+
+\section{Reproducibility}
+\label{app:repro}
+
+{\small
+The payoff model of \S\ref{sec:incentives} and the regression tests that pin
+Table~\ref{tab:coverage} are in the Apeiron runtime crate, module
+\texttt{worker\_incentive\_sim}; the supply invariant and parameters of
+Table~\ref{tab:params} are in module \texttt{capacity}; the ledger is in
+module \texttt{cu\_ledger}. The floor and funded rows of
+Table~\ref{tab:coverage} follow from \eqref{eq:frontier} directly:
+$(0.20\times0.5+0.1\times0.02)/0.5=0.204$ and
+$(0.1+0.002+0.0025+0.025)/0.5=0.259$, which the model's 1\%-step search
+reports as $1.20$ and $1.25$.}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: Apache-2.0
+# Breakage matrix for the toy ledger.
+#
+#   python -m breakage_matrix run examples/toy-ledger/manifest.toml \
+#       --md matrix.md --json matrix.json
+#
+# Expected result: GAPS: 1 missed; 2 of 3 caught (exit status 1).
+# Row TOY-1-b is missed on purpose: it shows the kind of gap a matrix finds.
+
+[project]
+name = "toy-ledger"
+root = "."
+test_command = ["{python}", "-B", "-m", "unittest", "discover", "-s", "tests", "-t", "."]
+timeout = 60
+# A run counts only if unittest says it ran at least one test.
+ran_pattern = "Ran [1-9][0-9]* tests?"
+# These mean the code did not load, so the tests proved nothing either way.
+error_patterns = ["SyntaxError", "IndentationError", "ModuleNotFoundError"]
+
+[[sabotage]]
+id = "TOY-1-a"
+defect = "TOY-1"
+description = "the overspend check is removed (as before the fix)"
+file = "ledger.py"
+find = "    if balances.get(sender, 0) < amount:\n        raise ValueError(\"insufficient funds\")\n"
+replace = ""
+
+[[sabotage]]
+id = "TOY-1-b"
+defect = "TOY-1"
+description = "variant: the check refuses a transfer of the whole balance (off by one)"
+file = "ledger.py"
+find = "if balances.get(sender, 0) < amount:"
+replace = "if balances.get(sender, 0) <= amount:"
+
+[[sabotage]]
+id = "TOY-2-a"
+defect = "TOY-2"
+description = "the self-transfer guard is removed and the credit is read from the old map (as before the fix)"
+patch = """
+--- a/ledger.py
++++ b/ledger.py
+@@ -20,8 +20,6 @@
+     out = dict(balances)
+     # TOY-2 fix: a transfer to oneself changes nothing.
+-    if sender == recipient:
+-        return out
+     out[sender] = out[sender] - amount
+-    out[recipient] = out.get(recipient, 0) + amount
++    out[recipient] = balances.get(recipient, 0) + amount
+     return out
+"""
+
+# Not a row: removing only the self-transfer guard (keeping the credit read
+# from the new map) survives, because debit-then-credit on one account already
+# conserves. That mutant is equivalent to the fixed code; the guard is kept as
+# a statement of intent, and the row above tests the defect as it was.

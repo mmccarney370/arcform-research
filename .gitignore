@@ -1,0 +1,31 @@
+# Private drafts: never part of the public tree
+/applications/
+/.internal/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+
+# Tool output
+matrix.md
+matrix.json
+.breakage-matrix-journal.json
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: Apache-2.0
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "breakage-matrix"
+version = "1.0.0"
+description = "Re-introduce each fixed defect on its own and prove the test suite fails: a sabotage matrix as part of the definition of done."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+authors = [{ name = "The Apeiron Project contributors" }]
+keywords = ["testing", "mutation-testing", "regression-testing", "fault-injection", "test-adequacy"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = []
+
+[project.scripts]
+breakage-matrix = "breakage_matrix.cli:main"
+
+[tool.setuptools]
+packages = ["breakage_matrix"]

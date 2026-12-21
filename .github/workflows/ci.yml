@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: breakage-matrix unit tests
+        working-directory: tools/breakage-matrix
+        run: python -m unittest discover -s tests -t . -v
+      - name: breakage-matrix worked example (one row is missed by design)
+        working-directory: tools/breakage-matrix
+        run: |
+          set +e
+          python -m breakage_matrix run examples/toy-ledger/manifest.toml
+          code=$?
+          test "$code" -eq 1
+      - name: Regenerate incident tables
+        run: python data/incidents/summarize.py > /dev/null
+      - name: Internal links
+        run: python scripts/check_links.py

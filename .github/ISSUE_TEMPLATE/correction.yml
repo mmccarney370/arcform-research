@@ -1,0 +1,25 @@
+name: Correction
+description: Report an error in a paper, case study, dataset row or citation.
+labels: ["correction"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: Where
+      description: File and section (for example papers/AR-1-agent-native-settlement/paper.md §7.3).
+    validations:
+      required: true
+  - type: textarea
+    id: quote
+    attributes:
+      label: The sentence, number or citation in question
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: What is wrong, and your evidence
+      description: Link primary sources, commands you ran, or the reasoning.
+    validations:
+      required: true
