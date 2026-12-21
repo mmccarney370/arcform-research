@@ -7,11 +7,12 @@ abstract: >-
   loop: design requirements and an agent-specific threat model, a
   breakage-testing method with a reference tool, a post-quantum key design
   note, a taxonomy of 179 fixed incidents with open data, ten engineering case
-  studies, and a working paper on compute-denominated money.
+  studies, dated research notes from the build's review cycle, and a working
+  paper on compute-denominated money.
 type: software
 authors:
   - name: "Arcform LLC"
-version: "1.1.1"
+version: "1.2.0"
 date-released: "2026-12-21"
 repository-code: "https://github.com/mmccarney370/arcform-research"
 license:

@@ -22,7 +22,7 @@ Companion material: [ten case studies](../case-studies/README.md) of fixed defec
 | [AR-2](AR-2-breakage-testing/README.md) | Breakage Testing: Proving That Each Fix Is Guarded, with Sabotage Matrices for Consensus Code | Method and experience report | 1.0 | draft |
 | [AR-4](AR-4-incident-taxonomy/README.md) | Defects in an Agent-Economy Blockchain: An Empirical Taxonomy of 179 Fixed Incidents | Empirical study, open data | 1.0 | preprint |
 
-Companion material: [`tools/breakage-matrix`](../tools/breakage-matrix/README.md), [`data/incidents`](../data/incidents/README.md), [review protocol](../methodology/review-protocol.md).
+Companion material: [`tools/breakage-matrix`](../tools/breakage-matrix/README.md), [`data/incidents`](../data/incidents/README.md), [review protocol](../methodology/review-protocol.md), [research note RN-1](../notes/RN-1-executable-review-findings-and-matrix-decay.md).
 
 ### Track C: Cryptography for long-lived agents
 

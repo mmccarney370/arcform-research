@@ -5,6 +5,22 @@ All notable changes to this repository are recorded here. The format follows
 [Semantic Versioning](https://semver.org/) for the repository as a whole. Each
 paper also carries its own version in its front matter.
 
+## [1.2.0] - 2026-12-21
+
+First release from the review cycle of the Apeiron build: each reviewed build step now adds what it showed, and this one covers the review round for consensus-rules version 145 (Apeiron main moved to `f6175ef`).
+
+### Added
+- `notes/`: a series of dated research notes, one per review round, with an index.
+- RN-1, *Executable review findings, matrix decay, and a guard that could not fail*: reviewers who write failing tests (24 tests, 13 failing on the reviewed code, handed to the builder as acceptance tests); 3 of 6 sabotage scripts that needed attention were broken by later, unrelated changes; a height limit that was true for every input (with a proof), found only by a surviving sabotage row; a proposed rule for retiring surviving rows; a checklist.
+- Research questions B5 (how fast sabotage matrices decay), B6 (do reviewer-written failing tests find different defects) and B7 (telling a vacuous guard from an equivalent row).
+- README: a findings row for RN-1, the notes directory and the research-note cadence.
+
+### Changed
+- Review protocol: reviewers may now write new failing tests in their own copy, graded `[run]`, `[traced]` or `[inferred]`; the limits section says what this does and does not change.
+- Governance: research notes are a way material enters, a minor version, and part of a monthly release; they follow the disclosure gate.
+- Roadmap: the planned Q1 2027 release is renumbered 1.3, and the dataset release with it v1.3.
+- Incident data: withheld count updated from 44 to 58, with the source set at 251 reports (179 catalogued, 14 out of scope). The 14 new reports belong to consensus-rules version 145, which is on Apeiron main but not activated, and each relates to an item that is still open. No catalogue row was added or changed.
+
 ## [1.1.1] - 2026-12-21
 
 ### Security

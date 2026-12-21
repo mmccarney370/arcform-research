@@ -3,7 +3,7 @@
 <p align="center"><strong>Open, evidence-first research on the financial infrastructure autonomous AI agents need: how an agent can hold, spend and earn money on its own, safely, with no human in the loop, and how the people building that infrastructure can prove it works.</strong></p>
 
 <p align="center">
-  <img alt="Living repository" src="https://img.shields.io/badge/living%20repository-v1.1.1-brightgreen.svg">
+  <img alt="Living repository" src="https://img.shields.io/badge/living%20repository-v1.2.0-brightgreen.svg">
   <a href="LICENSE"><img alt="Code: Apache-2.0" src="https://img.shields.io/badge/code-Apache--2.0-blue.svg"></a>
   <a href="LICENSE-CC-BY-4.0"><img alt="Text: CC BY 4.0" src="https://img.shields.io/badge/text-CC%20BY%204.0-lightgrey.svg"></a>
   <a href="CITATION.cff"><img alt="Cite this repository" src="https://img.shields.io/badge/cite-CITATION.cff-green.svg"></a>
@@ -49,6 +49,7 @@ Headline results, each with its evidence label and source. Full detail is in the
 | **A passing regression test is weak evidence that a fix is guarded.** We prove why: a test written to show a defect existed tends to use an input that an *earlier* check already refuses, so the new guard is never reached (masking). Across 119 sabotage scripts and 1,390 rows, first runs still missed about 1 to 7% of rows, and the harness itself had bugs that skewed results in both directions. | [P] [M] | [AR-2](papers/AR-2-breakage-testing/paper.md) |
 | **Money backed by compute cannot be vaulted.** Because computation cannot be stored, an issuer of compute-denominated money can hold only its own equity or claims on future production; when that reserve exceeds market depth (λR > P), redemption destroys more equity than it retires. Issuing against measured, bonded capacity and redeeming in kind avoids the spiral. | [P] | [RP-1](papers/RP-1-compute-denominated-money/README.md) |
 | **Long-lived agent keys need post-quantum signatures from day one.** Every Apeiron transaction and consensus vote is signed with a strict hybrid of Ed25519 and ML-DSA-65 (FIPS 204), derived from one seed, and the one ML-DSA implementation that decides consensus is cross-checked against two independent ones. | [M] | [AR-3](papers/AR-3-post-quantum-agent-keys/note.md) |
+| **A surviving sabotage row can mean the guard never worked.** In the rules-145 review round, a limit on how far ahead a buffered block proposal may be was true for every input, because it was computed partly from the value it limited; only a sabotage row that removed it showed this. In the same round, 3 of the 6 matrix scripts that needed attention had been broken by later, unrelated changes. | [P] [M] | [RN-1](notes/RN-1-executable-review-findings-and-matrix-decay.md) |
 | **Real agent-wallet bug classes, documented.** A spawned child that could take a stranger's account; a block proposer that could include payments nobody signed; an agent tool's spend caps that forgot after a restart and retries that paid twice; a session end that destroyed the only key. Each comes with a checklist other projects can apply. | [M] | [Case studies](case-studies/README.md) |
 
 Evidence labels: **[M]** measured in this project, with the test, script or commit named · **[S]** external source read and verified · **[P]** proved in the text · **[I]** inference, reasoned but not yet measured or proved.
@@ -65,7 +66,7 @@ flowchart TB
     T --> C["Track C<br/>Cryptography for long-lived agents"]
     T --> D["Track D<br/>Compute economics"]
     A --- A1["AR-1 requirements and threat model<br/>CS-01..CS-10 case studies"]
-    B --- B1["AR-2 breakage testing + tool<br/>AR-4 incident taxonomy + dataset<br/>review protocol"]
+    B --- B1["AR-2 breakage testing + tool<br/>AR-4 incident taxonomy + dataset<br/>review protocol · RN-1"]
     C --- C1["AR-3 post-quantum keys"]
     D --- D1["RP-1 compute-denominated money<br/>RP-3 compute verification (in progress)"]
     B1 -. "evidence feeds back" .-> A1
@@ -74,7 +75,7 @@ flowchart TB
 | Track | Question | Published | In progress or planned |
 |---|---|---|---|
 | **A. Agent settlement and security** | What must a chain guarantee so an agent can safely hold, spend and earn on its own? | [AR-1](papers/AR-1-agent-native-settlement/README.md) · [10 case studies](case-studies/README.md) | Spend firewall evaluation against injected-agent drains; payment channels for paying for compute bit by bit; HTTP 402 payments without custody |
-| **B. Assurance for AI-built software** | How do you show that security-critical code, much of it written by AI agents, is correct, and that each fix stays fixed? | [AR-2](papers/AR-2-breakage-testing/README.md) · [AR-4](papers/AR-4-incident-taxonomy/README.md) · [dataset](data/incidents/README.md) · [tool](tools/breakage-matrix/README.md) · [review protocol](methodology/review-protocol.md) | Dataset v1.1 with a second coder; tool 1.1 with scheduled runs |
+| **B. Assurance for AI-built software** | How do you show that security-critical code, much of it written by AI agents, is correct, and that each fix stays fixed? | [AR-2](papers/AR-2-breakage-testing/README.md) · [AR-4](papers/AR-4-incident-taxonomy/README.md) · [dataset](data/incidents/README.md) · [tool](tools/breakage-matrix/README.md) · [review protocol](methodology/review-protocol.md) · [RN-1](notes/RN-1-executable-review-findings-and-matrix-decay.md) | Dataset with a second coder; tool 1.1 with scheduled runs |
 | **C. Cryptography for long-lived agents** | How should an agent whose keys live for years, with no human to rotate them, sign? | [AR-3](papers/AR-3-post-quantum-agent-keys/README.md) | Signature cost in vouchers and light clients |
 | **D. Compute economics** | Can money be denominated in compute, and can a network verify that compute was done? | [RP-1](papers/RP-1-compute-denominated-money/README.md) | RP-3 verification of a protocol-originated compute challenge; RP-2 self-dealing leakage |
 
@@ -98,9 +99,10 @@ flowchart LR
     AG --> W
 ```
 
-- **Regular releases.** Each release has a version, a [CHANGELOG](CHANGELOG.md) entry and a target date on the [ROADMAP](ROADMAP.md). The next release (1.2, Q1 2027) is planned to add RP-3, the spend-firewall evaluation and dataset v1.1.
+- **Regular releases.** Each release has a version, a [CHANGELOG](CHANGELOG.md) entry and a target date on the [ROADMAP](ROADMAP.md). The next quarterly release (1.3, Q1 2027) is planned to add RP-3, the spend-firewall evaluation and dataset v1.3.
+- **Research notes from every review round.** Each reviewed build step adds a dated [research note](notes/README.md) on what the review showed, starting with [RN-1](notes/RN-1-executable-review-findings-and-matrix-decay.md).
 - **Versioned papers.** Every paper carries its own version and status (`draft` → `evaluated` → `reviewed`). Corrections are published as errata with a version bump, never silently.
-- **A growing dataset.** New fixed incidents are added to [`catalogue.csv`](data/incidents/catalogue.csv) each release; withheld findings join once their fixes land.
+- **A growing dataset.** New fixed incidents are added to [`catalogue.csv`](data/incidents/catalogue.csv) each release; withheld findings join once their fixes land. At 1.2.0, 58 reports are withheld (count only).
 - **An open agenda.** Sixteen open research questions are listed in [RESEARCH_AGENDA.md](RESEARCH_AGENDA.md), each linked to the paper that raised it. Answers, counter-examples and replications from anyone are welcome.
 
 The rules for how material enters, how papers are versioned and how decisions are made are in [GOVERNANCE.md](GOVERNANCE.md).
@@ -110,6 +112,7 @@ The rules for how material enters, how papers are versioned and how decisions ar
 | Path | What it is |
 |---|---|
 | [`papers/`](papers/README.md) | Papers by track, each with a README, the paper and its references |
+| [`notes/`](notes/README.md) | Dated research notes from each review round of the Apeiron build |
 | [`case-studies/`](case-studies/README.md) | Ten fixed defects in agent wallets and payment rails, each with root cause, fix, verification and a checklist |
 | [`data/incidents/`](data/incidents/README.md) | `catalogue.csv`: 179 fixed incidents coded by component, defect class, severity, agent-specificity, detection method and fix version; `summarize.py` regenerates every table in AR-4 |
 | [`tools/breakage-matrix/`](tools/breakage-matrix/README.md) | Standard-library Python implementation of breakage testing: apply each sabotage, run the tests, restore, report a caught/missed matrix. 35 tests and a worked example |
@@ -145,7 +148,7 @@ Use GitHub's "Cite this repository" button, which reads [CITATION.cff](CITATION.
   title        = {Arcform LLC Research: Settlement Infrastructure for Autonomous AI Agents},
   year         = {2026},
   month        = dec,
-  version      = {1.1.1},
+  version      = {1.2.0},
   howpublished = {\url{https://github.com/mmccarney370/arcform-research}},
   note         = {Papers CC BY 4.0; code Apache-2.0}
 }

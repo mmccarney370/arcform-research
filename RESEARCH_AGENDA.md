@@ -35,7 +35,10 @@ answered** (see the linked material).
 | B1 | **Which mutants should a fixer write?** Can defect-derived sabotage rows be generated or ranked automatically without losing what makes them better than generic mutants? | [AR-2](papers/AR-2-breakage-testing/paper.md) | open |
 | B2 | **What does a sabotage matrix cost, and when does it pay?** The project did not record matrix run times; a measured cost model is needed. | AR-2 (null result) | active |
 | B3 | **Where do AI-written defects come from?** The incident record does not yet say which defects an AI coding agent introduced and which review caught; recording that would let the method be evaluated for AI-built code specifically. | [AR-4](papers/AR-4-incident-taxonomy/paper.md) | open |
-| B4 | **Is the defect taxonomy reliable?** AR-4 was coded by one coder; inter-rater agreement with a second coder is needed. | AR-4 | active (dataset v1.2) |
+| B4 | **Is the defect taxonomy reliable?** AR-4 was coded by one coder; inter-rater agreement with a second coder is needed. | AR-4 | active (dataset v1.3) |
+| B5 | **How fast do sabotage matrices decay?** In one review round, 3 of 6 scripts that needed attention had been broken by later, unrelated changes (a new early check that masked a test, a test moved off its path, rows pointing at deleted code). Which kinds of change break rows, and how often should matrices be re-run? | [RN-1 §3](notes/RN-1-executable-review-findings-and-matrix-decay.md) | open |
+| B6 | **Do reviewer-written failing tests find different defects?** Does a review that turns findings into tests written from the specification find defects that read-only review and builder-written regression tests miss, and at what cost? | [RN-1 §2](notes/RN-1-executable-review-findings-and-matrix-decay.md) | active |
+| B7 | **When is a surviving row a broken guard?** Can vacuous guards (true for every input) be told apart from equivalent rows automatically, for example by searching for an input the guard should refuse? | [RN-1 §4](notes/RN-1-executable-review-findings-and-matrix-decay.md) | open |
 
 ## Track C: Cryptography for long-lived agents
 

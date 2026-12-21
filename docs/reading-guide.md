@@ -22,6 +22,7 @@ stays correct?*
 2. [AR-2](../papers/AR-2-breakage-testing/paper.md), especially Proposition 2 (masking) and the table of first-run survivors: why passing regression tests are weak evidence.
 3. [`tools/breakage-matrix`](../tools/breakage-matrix/README.md): run the worked example in two minutes.
 4. [AR-4 §5.4](../papers/AR-4-incident-taxonomy/paper.md): how 179 defects were actually found, by reading code, tests or running the system.
+5. [RN-1](../notes/RN-1-executable-review-findings-and-matrix-decay.md): reviewers who write failing tests, how sabotage matrices decay as code changes, and a guard that could never fail.
 
 ## If you research blockchains, payments or mechanism design
 

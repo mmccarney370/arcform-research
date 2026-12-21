@@ -28,6 +28,8 @@ flowchart LR
     E --> F{"Instructive for<br/>other builders?"}
     F -- "yes" --> G["Case study"]
     F -- "pattern across many" --> H["Paper section or new paper"]
+    A --> N["Research note on the review round<br/>(counts only for open items)"]
+    N --> I
     G --> I["Release"]
     H --> I
     E --> I
@@ -43,14 +45,17 @@ flowchart LR
    scheme in [`catalogue.schema.md`](data/incidents/catalogue.schema.md).
 4. **Case studies** are written for defects whose lesson transfers to other
    projects building keys, wallets, spend limits or payment rails for agents.
-5. **Papers** come from questions that generalise beyond one codebase and meet the
+5. **Research notes** record what each reviewed build step showed about method,
+   measurement or design ([notes/](notes/README.md)). They follow the same gate:
+   an open item appears only as a count.
+6. **Papers** come from questions that generalise beyond one codebase and meet the
    [paper standard](CONTRIBUTING.md#the-standard-a-paper-must-meet).
 
 ## Versioning
 
 | What | Scheme | Example |
 |---|---|---|
-| The repository | [Semantic Versioning](https://semver.org/): minor for new papers, case studies or dataset rows; patch for corrections; major for a change in structure or licence | 1.1.0 |
+| The repository | [Semantic Versioning](https://semver.org/): minor for new papers, research notes, case studies or dataset rows; patch for corrections; major for a change in structure or licence | 1.2.0 |
 | Each paper | Its own version in its front matter; minor for new sections or results, patch for errata | AR-2 v1.0 |
 | Paper status | `draft` → `evaluated` (evaluation section complete) → `reviewed` (independent adversarial review appended) | AR-4 `preprint` |
 | The dataset | Versioned with the repository; every row records the Apeiron consensus-rules version of its fix | catalogue at 1.1.0 |
@@ -68,6 +73,7 @@ flowchart LR
 
 | Cadence | What ships |
 |---|---|
+| **Monthly minor release** | The research notes and any newly disclosable dataset rows from that month's reviewed build steps, with a [CHANGELOG](CHANGELOG.md) entry and a tag |
 | **Quarterly minor release** | New papers or paper versions, case studies, dataset rows and tool versions, each listed in [CHANGELOG.md](CHANGELOG.md) and tagged |
 | **Patch releases as needed** | Corrections and errata |
 | **Continuously** | Issues, discussion and the [research agenda](RESEARCH_AGENDA.md) |

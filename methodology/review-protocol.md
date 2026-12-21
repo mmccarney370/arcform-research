@@ -8,7 +8,7 @@ This file describes how the Apeiron project builds and checks its code, as recor
 |---|---|---|---|
 | **Owner** | The project's human owner | Sets direction; approves briefs before they are sent; answers the scope and policy questions a brief lists; under the brief studied, approved every consensus rule before it reached the main branch | Write the code |
 | **Builder** | An AI coding agent working in the repository | Writes the code, tests, sabotage scripts and incident reports for each step; runs the suites; reports back with a check-in | Merge its own work to `main` without a clean suite and a review |
-| **Reviewer** | A separate AI agent session with read-only access to the repository | Reads the actual diff against the brief, the acceptance criteria and the project thesis; may dispatch parallel read-only sub-reviewers by area; returns a verdict with numbered findings | Write code; approve from the builder's report alone |
+| **Reviewer** | A separate AI agent session with read-only access to the repository | Reads the actual diff against the brief, the acceptance criteria and the project thesis; may dispatch parallel sub-reviewers by area; since 2026-12-21, may write new failing tests in its own copy as executable findings; returns a verdict with numbered findings | Change the builder's code or existing tests; approve from the builder's report alone |
 
 Earlier in the project, an independent AI session also performed a whole-codebase static review, reading code without building or running it; its findings were triaged one by one with verification labels (see [evidence-labels.md](evidence-labels.md)) [project incident record REVIEW-2026-11-27].
 
@@ -65,7 +65,7 @@ When a step is done, the builder reports: the commit, the suite result and test 
 
 ### 7. The review
 
-The reviewer reads **the actual code**, not the check-in. In the project's later reviews this means taking read-only access to the repository, cloning the branch and reading `git diff <previous> <candidate>`; where only pasted hunks are available, the review says which parts were not seen and does not approve them. Large diffs are split by area among parallel read-only sub-reviewers (for example, one sub-reviewer per subsystem the diff touches, and one comparing the change with the plan), and the reviewer spot-checks their key claims in the code. Reviewers do not build or run the code; claims that would need a run are marked as such ("my reading, not run"), and inferences are marked as inferences.
+The reviewer reads **the actual code**, not the check-in. In the project's later reviews this means taking read-only access to the repository, cloning the branch and reading `git diff <previous> <candidate>`; where only pasted hunks are available, the review says which parts were not seen and does not approve them. Large diffs are split by area among parallel read-only sub-reviewers (for example, one sub-reviewer per subsystem the diff touches, and one comparing the change with the plan), and the reviewer spot-checks their key claims in the code. Until 2026-12-21 reviewers did not build or run the code; claims that would need a run were marked as such ("my reading, not run"), and inferences were marked as inferences. Since then, sub-reviewers may also add **new test files in their own copy** that assert the correct behaviour, never editing an existing file, and the lead reviewer runs every one before relying on it. Each finding is graded `[run]` (a test shows it), `[traced]` (followed in code) or `[inferred]`, and a failing reviewer test is handed to the builder as the acceptance test for its fix. The first round run this way is described in [RN-1](../notes/RN-1-executable-review-findings-and-matrix-decay.md) §2.
 
 Each review answers three questions, in this order:
 
@@ -90,6 +90,6 @@ Nothing moves to `main` without a clean suite on the candidate commit and a revi
 ## Limits of this protocol
 
 - **The reviewer is also an AI agent.** Its independence comes from separate context, read-only access and a different task, not from a different kind of reviewer. Common-mode blind spots between builder and reviewer are possible (see AR-2 §7.2). The project has had no external human security audit.
-- **Reviews read; they do not run.** A finding about behaviour is confirmed by a test the builder writes, not by the review.
+- **Reviews mostly read.** Until 2026-12-21 a finding about behaviour was confirmed by a test the builder wrote, not by the review. Reviewer-written tests now confirm some findings, but they are written by the same kind of AI session as the code, and a review still covers only what it reads and runs.
 - **Coverage of a review is bounded by what it reads.** Large diffs are sampled by area; a review states what it did not see.
 - **The owner remains the decision point** for scope and policy questions; the brief's rule is not to build against an unanswered one.
