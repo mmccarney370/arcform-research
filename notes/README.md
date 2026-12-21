@@ -14,5 +14,6 @@ is still open, and otherwise give only counts.
 | ID | Date | Track | Title |
 |---|---|---|---|
 | [RN-1](RN-1-executable-review-findings-and-matrix-decay.md) | 2026-12-21 | B | Executable review findings, matrix decay, and a guard that could not fail |
+| [RN-2](RN-2-reviewer-tests-across-rounds-and-metered-determinism.md) | 2026-12-21 | B | Reviewer tests across rounds, and checking that metered execution is deterministic |
 
 Licence: CC BY 4.0.

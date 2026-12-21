@@ -38,7 +38,7 @@ Source code references in AR-4 and the case studies are to commit `e6b37f6` (202
 
 ## What is not here
 
-- **58 reports are withheld under the project's disclosure policy** (count only, as of release 1.2.0 and Apeiron main at `f6175ef`, 2026-12-21). Only defects that are fixed, shipped at consensus-rules version 144 or earlier (or needing no rules change), and unrelated to any open item are catalogued. Consensus-rules version 145 is on Apeiron main but not yet activated on any network; the 14 reports written for it since release 1.0 are all withheld, and the 44 withheld at 1.0 were checked again against the open items at `f6175ef` and remain withheld ([RN-1 §5](../../notes/RN-1-executable-review-findings-and-matrix-decay.md)).
+- **63 reports are withheld under the project's disclosure policy** (count only, as of release 1.3.0 and Apeiron main at `215ae47`, 2026-12-21). Only defects that are fixed, shipped at consensus-rules version 144 or earlier (or needing no rules change), and unrelated to any open item are catalogued. Consensus-rules version 145 is on Apeiron main but not yet activated on any network; the 19 reports written for it since release 1.0 are all withheld, and the 44 withheld at 1.0 were checked again against the open items at `215ae47` and remain withheld ([RN-1 §5](../../notes/RN-1-executable-review-findings-and-matrix-decay.md), [RN-2 §4](../../notes/RN-2-reviewer-tests-across-rounds-and-metered-determinism.md)).
 - **14 reports are out of scope** because they record no defect (feature builds, a measurement, review documents, aggregate reports).
 - The catalogue does **not** record which defects were introduced by an AI coding agent and which by people. The project does not keep that record.
 

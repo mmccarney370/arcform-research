@@ -7,19 +7,19 @@ change as results come in. Progress is tracked in GitHub issues and milestones.
 
 ```mermaid
 flowchart LR
-    subgraph R1["Releases 1.0 to 1.2 (Dec 2026)"]
+    subgraph R1["Releases 1.0 to 1.3 (Dec 2026)"]
       A1[AR-1 requirements and threat model]
       A2[AR-2 breakage testing + tool]
       A3[AR-3 post-quantum keys]
       A4[AR-4 incident taxonomy + data]
       P1[RP-1 compute-denominated money]
-      N1[RN-1 review-round research note]
+      N1[RN-1, RN-2 review-round research notes]
     end
-    subgraph R2["Release 1.3 (Q1 2027)"]
+    subgraph R2["Quarterly release (Q1 2027)"]
       B1[RP-3 verifying a protocol-originated compute challenge]
       B2[Spend firewall evaluation vs injected-agent drain]
       B3[Channel v2 measurements]
-      B4[Incident dataset v1.3 + second coder]
+      B4[Incident dataset update + second coder]
     end
     subgraph R3["Release 2.0 (2027)"]
       C1[RP-2 self-dealing leakage in fee and reward systems]
@@ -30,16 +30,16 @@ flowchart LR
     R1 --> R2 --> R3
 ```
 
-## Release 1.3 (target Q1 2027)
+## Quarterly release (target Q1 2027)
 
-This release was numbered 1.2 until 2026-12-21, when 1.2.0 was used for the first research note. Research notes and monthly releases now ship between the quarterly releases (see [GOVERNANCE.md](GOVERNANCE.md#release-cadence)).
+Research notes ship as minor releases between quarterly releases (see [GOVERNANCE.md](GOVERNANCE.md#release-cadence)), so quarterly releases are named by their target date; the version number is whatever is next when they ship. This release was planned as 1.2, then as 1.3.
 
 | Item | Kind | What it will contain |
 |---|---|---|
 | **RP-3** Verifying a protocol-originated compute challenge | Paper | How much a verifier learns about a seeded matrix product from a small work budget, against a worker who skips part of the computation; competing verifiers under one deterrence model. Literature review and the first experiment are done. |
 | **Spend firewall evaluation** | Paper (extends AR-1, R3 and R6) | Destination and timing limits enforced at consensus, tested against a scripted journey in which an injected agent tries to drain its funds to a new address, with a guardian that is itself an agent. |
 | **Channel v2 measurements** | Paper section and data | Paying for compute bit by bit over a payment channel; hybrid post-quantum voucher verification throughput. |
-| **Incident dataset v1.3** | Data | New fixed incidents; a second independent coder and inter-rater agreement for the AR-4 taxonomy; the currently withheld incidents once their fixes land. |
+| **Incident dataset update** | Data | New fixed incidents; a second independent coder and inter-rater agreement for the AR-4 taxonomy; the currently withheld incidents once their fixes land. |
 | **breakage-matrix 1.1** | Tool | Scheduled re-runs, per-row timing history, and a GitHub Action. |
 
 ## Release 2.0 (target 2027)

@@ -5,6 +5,19 @@ All notable changes to this repository are recorded here. The format follows
 [Semantic Versioning](https://semver.org/) for the repository as a whole. Each
 paper also carries its own version in its front matter.
 
+## [1.3.0] - 2026-12-21
+
+Research from the third review of Apeiron consensus-rules version 145 (Apeiron main moved to `215ae47`).
+
+### Added
+- RN-2, *Reviewer tests across rounds, and checking that metered execution is deterministic*: the previous round's 13 failing reviewer tests re-run on the new code (8 now pass, 2 fixed but outdated because they asserted a mechanism, 1 still fails, 2 deferred); a 40-run, 8-thread test showing a metered contract call charges exactly the same on every concurrent run, on two commits; a new harness hazard (concurrent use of a matrix working copy); a checklist.
+- Research question B8 (measuring how much of a review is followed through).
+- README: a findings row for RN-2.
+
+### Changed
+- Incident data: withheld count updated from 58 to 63, with the source set at 256 reports (179 catalogued, 14 out of scope). The five new reports are fixed on Apeiron main, but each relates to an item that is still open, and rules version 145 has not shipped. No catalogue row was added or changed.
+- Roadmap: quarterly releases are now named by target date, since research notes take the next minor version as they ship.
+
 ## [1.2.0] - 2026-12-21
 
 First release from the review cycle of the Apeiron build: each reviewed build step now adds what it showed, and this one covers the review round for consensus-rules version 145 (Apeiron main moved to `f6175ef`).

@@ -97,7 +97,7 @@ Every row has exactly one primary class. Classes are grouped into nine families 
 
 The source set is 237 engineering incident reports dated 2026-11-27 to 2026-12-20. 179 are catalogued here.
 
-*Update at release 1.2.0 (2026-12-21, Apeiron main `f6175ef`):* the source set is now 251 reports. 179 are catalogued, 58 are withheld and 14 are out of scope. The 14 new reports belong to consensus-rules version 145, which is on main but not yet activated, and each relates to an item that is still open. No row was added or changed.
+*Update at release 1.3.0 (2026-12-21, Apeiron main `215ae47`):* the source set is now 256 reports. 179 are catalogued, 63 are withheld and 14 are out of scope. The 19 reports added since release 1.0 belong to consensus-rules version 145, which is on main but not yet activated, and each relates to an item that is still open. No row was added or changed.
 
 - **44 reports (at release 1.0) are excluded under the project's disclosure policy.** A report is catalogued only if it says the defect is fixed, the fix shipped at consensus-rules version 144 or earlier (or needed no rules change), and the defect is not related to any item the project still lists as open. No further detail is given about the excluded reports.
 - **14 reports are out of scope** because they do not record a defect: seven feature or design builds made at the project owner's request, one measurement report, two review documents, one aggregate test campaign, one aggregate investigation, one structural refactor whose defects have their own reports, and one development-environment maintenance item.

@@ -3,7 +3,7 @@
 <p align="center"><strong>Open, evidence-first research on the financial infrastructure autonomous AI agents need: how an agent can hold, spend and earn money on its own, safely, with no human in the loop, and how the people building that infrastructure can prove it works.</strong></p>
 
 <p align="center">
-  <img alt="Living repository" src="https://img.shields.io/badge/living%20repository-v1.2.0-brightgreen.svg">
+  <img alt="Living repository" src="https://img.shields.io/badge/living%20repository-v1.3.0-brightgreen.svg">
   <a href="LICENSE"><img alt="Code: Apache-2.0" src="https://img.shields.io/badge/code-Apache--2.0-blue.svg"></a>
   <a href="LICENSE-CC-BY-4.0"><img alt="Text: CC BY 4.0" src="https://img.shields.io/badge/text-CC%20BY%204.0-lightgrey.svg"></a>
   <a href="CITATION.cff"><img alt="Cite this repository" src="https://img.shields.io/badge/cite-CITATION.cff-green.svg"></a>
@@ -50,6 +50,7 @@ Headline results, each with its evidence label and source. Full detail is in the
 | **Money backed by compute cannot be vaulted.** Because computation cannot be stored, an issuer of compute-denominated money can hold only its own equity or claims on future production; when that reserve exceeds market depth (λR > P), redemption destroys more equity than it retires. Issuing against measured, bonded capacity and redeeming in kind avoids the spiral. | [P] | [RP-1](papers/RP-1-compute-denominated-money/README.md) |
 | **Long-lived agent keys need post-quantum signatures from day one.** Every Apeiron transaction and consensus vote is signed with a strict hybrid of Ed25519 and ML-DSA-65 (FIPS 204), derived from one seed, and the one ML-DSA implementation that decides consensus is cross-checked against two independent ones. | [M] | [AR-3](papers/AR-3-post-quantum-agent-keys/note.md) |
 | **A surviving sabotage row can mean the guard never worked.** In the rules-145 review round, a limit on how far ahead a buffered block proposal may be was true for every input, because it was computed partly from the value it limited; only a sabotage row that removed it showed this. In the same round, 3 of the 6 matrix scripts that needed attention had been broken by later, unrelated changes. | [P] [M] | [RN-1](notes/RN-1-executable-review-findings-and-matrix-decay.md) |
+| **Parallel execution need not make metered fees differ.** The same metered contract call, run 40 times at once on 8 threads, each on its own copy of the state, charged exactly what one run alone charged, on two successive commits; a 50-line test any chain with a parallel executor can copy. | [M] [traced] | [RN-2](notes/RN-2-reviewer-tests-across-rounds-and-metered-determinism.md) |
 | **Real agent-wallet bug classes, documented.** A spawned child that could take a stranger's account; a block proposer that could include payments nobody signed; an agent tool's spend caps that forgot after a restart and retries that paid twice; a session end that destroyed the only key. Each comes with a checklist other projects can apply. | [M] | [Case studies](case-studies/README.md) |
 
 Evidence labels: **[M]** measured in this project, with the test, script or commit named · **[S]** external source read and verified · **[P]** proved in the text · **[I]** inference, reasoned but not yet measured or proved.
@@ -66,7 +67,7 @@ flowchart TB
     T --> C["Track C<br/>Cryptography for long-lived agents"]
     T --> D["Track D<br/>Compute economics"]
     A --- A1["AR-1 requirements and threat model<br/>CS-01..CS-10 case studies"]
-    B --- B1["AR-2 breakage testing + tool<br/>AR-4 incident taxonomy + dataset<br/>review protocol · RN-1"]
+    B --- B1["AR-2 breakage testing + tool<br/>AR-4 incident taxonomy + dataset<br/>review protocol · RN-1, RN-2"]
     C --- C1["AR-3 post-quantum keys"]
     D --- D1["RP-1 compute-denominated money<br/>RP-3 compute verification (in progress)"]
     B1 -. "evidence feeds back" .-> A1
@@ -99,10 +100,10 @@ flowchart LR
     AG --> W
 ```
 
-- **Regular releases.** Each release has a version, a [CHANGELOG](CHANGELOG.md) entry and a target date on the [ROADMAP](ROADMAP.md). The next quarterly release (1.3, Q1 2027) is planned to add RP-3, the spend-firewall evaluation and dataset v1.3.
-- **Research notes from every review round.** Each reviewed build step adds a dated [research note](notes/README.md) on what the review showed, starting with [RN-1](notes/RN-1-executable-review-findings-and-matrix-decay.md).
+- **Regular releases.** Each release has a version, a [CHANGELOG](CHANGELOG.md) entry and a target date on the [ROADMAP](ROADMAP.md). The next quarterly release (Q1 2027) is planned to add RP-3, the spend-firewall evaluation and a dataset update with a second coder.
+- **Research notes from every review round.** Each reviewed build step adds a dated [research note](notes/README.md) on what the review showed, starting with [RN-1](notes/RN-1-executable-review-findings-and-matrix-decay.md) and [RN-2](notes/RN-2-reviewer-tests-across-rounds-and-metered-determinism.md).
 - **Versioned papers.** Every paper carries its own version and status (`draft` → `evaluated` → `reviewed`). Corrections are published as errata with a version bump, never silently.
-- **A growing dataset.** New fixed incidents are added to [`catalogue.csv`](data/incidents/catalogue.csv) each release; withheld findings join once their fixes land. At 1.2.0, 58 reports are withheld (count only).
+- **A growing dataset.** New fixed incidents are added to [`catalogue.csv`](data/incidents/catalogue.csv) each release; withheld findings join once their fixes land. At 1.3.0, 63 reports are withheld (count only).
 - **An open agenda.** Sixteen open research questions are listed in [RESEARCH_AGENDA.md](RESEARCH_AGENDA.md), each linked to the paper that raised it. Answers, counter-examples and replications from anyone are welcome.
 
 The rules for how material enters, how papers are versioned and how decisions are made are in [GOVERNANCE.md](GOVERNANCE.md).
@@ -148,7 +149,7 @@ Use GitHub's "Cite this repository" button, which reads [CITATION.cff](CITATION.
   title        = {Arcform LLC Research: Settlement Infrastructure for Autonomous AI Agents},
   year         = {2026},
   month        = dec,
-  version      = {1.2.0},
+  version      = {1.3.0},
   howpublished = {\url{https://github.com/mmccarney370/arcform-research}},
   note         = {Papers CC BY 4.0; code Apache-2.0}
 }
