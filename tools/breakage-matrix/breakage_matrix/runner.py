@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 The Apeiron Project contributors
+# Copyright 2026 Arcform LLC
 """Apply each sabotage alone, run the tests, restore, and classify.
 
 Two ways to keep the real code safe:
@@ -144,6 +144,24 @@ def classify(run: RunResult, expect: str, ran_pattern: Optional[str],
     return OUTCOME_CAUGHT, "control row: tests passed as expected"
 
 
+def safe_join(root: str, rel: str) -> str:
+    """Join `rel` to `root`, refusing any result that resolves outside `root`.
+
+    Manifest paths are already checked to be relative and free of `..`, but a
+    symbolic link inside the tree could still point outside it, and a write
+    through it would change a file the run must not touch. The check resolves
+    links on both sides, so it holds in copy mode (which keeps links) and in
+    place.
+    """
+    if os.path.isabs(rel) or ".." in rel.replace("\\", "/").split("/"):
+        raise EditError(f"path is not relative to the root: {rel}")
+    real_root = os.path.realpath(root)
+    joined = os.path.join(root, rel)
+    if os.path.commonpath([real_root, os.path.realpath(joined)]) != real_root:
+        raise EditError(f"path resolves outside the root (through a link?): {rel}")
+    return joined
+
+
 def _ignore(patterns: List[str]):
     return shutil.ignore_patterns(*(DEFAULT_IGNORE + patterns))
 
@@ -196,7 +214,7 @@ class Workspace:
         return False
 
     def path(self, rel: str) -> str:
-        return os.path.join(self.root, rel)
+        return safe_join(self.root, rel)
 
     def _write_journal(self):
         if self.mode != "inplace":
@@ -256,12 +274,19 @@ def restore_from_journal(journal_path: str) -> List[str]:
     """Recover after a hard kill of an in-place run."""
     with open(journal_path) as f:
         data = json.load(f)
-    restored = []
+    # Check every entry before writing anything, so a damaged or hostile
+    # journal cannot change files outside its root or leave a partial restore.
+    planned = []
     for rel, entry in data["files"].items():
         raw = bytes.fromhex(entry["hex"])
         if sha256(raw) != entry["sha256"]:
             raise RuntimeError(f"journal entry for {rel} is corrupt")
-        p = os.path.join(data["root"], rel)
+        try:
+            planned.append((rel, safe_join(data["root"], rel), raw))
+        except EditError as e:
+            raise RuntimeError(f"journal entry refused: {e}") from None
+    restored = []
+    for rel, p, raw in planned:
         with open(p, "wb") as f:
             f.write(raw)
         now = time.time_ns()
@@ -342,7 +367,7 @@ def check_anchors(manifest: Manifest) -> List[str]:
         texts: Dict[str, str] = {}
         try:
             for e in s.edits:
-                p = os.path.join(manifest.root, e.path)
+                p = safe_join(manifest.root, e.path)
                 if e.path not in texts:
                     if not os.path.isfile(p):
                         raise EditError(f"file not found: {e.path}")

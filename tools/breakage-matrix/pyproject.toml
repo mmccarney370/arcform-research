@@ -10,7 +10,7 @@ description = "Re-introduce each fixed defect on its own and prove the test suit
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.9"
-authors = [{ name = "The Apeiron Project contributors" }]
+authors = [{ name = "Arcform LLC" }]
 keywords = ["testing", "mutation-testing", "regression-testing", "fault-injection", "test-adequacy"]
 classifiers = [
   "Development Status :: 4 - Beta",

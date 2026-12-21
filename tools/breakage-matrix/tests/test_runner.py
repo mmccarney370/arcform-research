@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 The Apeiron Project contributors
+# Copyright 2026 Arcform LLC
 import os
 import shutil
 import sys
@@ -191,3 +191,54 @@ class RestoreTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ContainmentTests(unittest.TestCase):
+    """A row must never write outside the project root, even through a link."""
+
+    def setUp(self):
+        self.p = Project()
+        self.outside = tempfile.mkdtemp(prefix="bm-outside-")
+        self.victim = os.path.join(self.outside, "victim.py")
+        with open(self.victim, "w") as f:
+            f.write("GUARD = True\n")
+        os.symlink(self.victim, os.path.join(self.p.dir, "link.py"))
+
+    def tearDown(self):
+        self.p.close()
+        shutil.rmtree(self.outside, ignore_errors=True)
+
+    def victim_text(self):
+        with open(self.victim) as f:
+            return f.read()
+
+    def test_a_row_through_a_link_out_of_the_root_is_refused_in_both_modes(self):
+        for mode in ("copy", "inplace"):
+            with self.subTest(mode=mode):
+                m = self.p.manifest(row("escape", "GUARD = True", "GUARD = False", file="link.py"))
+                r = run_matrix(m, mode=mode, baseline=False)
+                self.assertEqual(r.rows[0].outcome, OUTCOME_ERRORED)
+                self.assertIn("outside the root", r.rows[0].detail)
+                self.assertEqual(self.victim_text(), "GUARD = True\n")
+                self.assertEqual(self.p.text(), SOURCE)
+
+    def test_check_anchors_refuses_a_link_out_of_the_root(self):
+        m = self.p.manifest(row("escape", "GUARD = True", "GUARD = False", file="link.py"))
+        problems = check_anchors(m)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("outside the root", problems[0])
+
+    def test_a_journal_naming_a_path_outside_its_root_writes_nothing(self):
+        import hashlib
+        import json
+        raw = b"owned\n"
+        entry = {"hex": raw.hex(), "sha256": hashlib.sha256(raw).hexdigest()}
+        journal = os.path.join(self.p.dir, JOURNAL_NAME)
+        for rel in ("../" + os.path.basename(self.outside) + "/victim.py", "link.py"):
+            with self.subTest(rel=rel):
+                with open(journal, "w") as f:
+                    json.dump({"root": self.p.dir, "files": {"mod.py": entry, rel: entry}}, f)
+                with self.assertRaisesRegex(RuntimeError, "refused"):
+                    restore_from_journal(journal)
+                self.assertEqual(self.victim_text(), "GUARD = True\n")
+                self.assertEqual(self.p.text(), SOURCE)  # nothing written before the refusal

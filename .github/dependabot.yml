@@ -1,0 +1,12 @@
+# Keep pinned GitHub Actions current. The breakage-matrix tool has no
+# third-party Python dependencies (standard library only), so there is
+# nothing else for Dependabot to watch.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

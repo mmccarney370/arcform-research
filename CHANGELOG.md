@@ -5,6 +5,15 @@ All notable changes to this repository are recorded here. The format follows
 [Semantic Versioning](https://semver.org/) for the repository as a whole. Each
 paper also carries its own version in its front matter.
 
+## [1.1.1] - 2026-12-21
+
+### Security
+- `breakage-matrix`: every file a row edits, checks or restores is now resolved, links included, and refused if it lies outside the project root, in copy mode, in place, in `check` and in `restore`. A journal is checked in full before any file is restored. Three new tests cover these cases (38 in all), and the tests fail when the check is removed.
+- CI: actions pinned to full commit SHAs, checkout without persisted credentials, job timeouts, and concurrency limits; workflow token remains read-only.
+- Added CodeQL scanning of the Python code and the workflows, on every change and weekly.
+- Added Dependabot version updates for GitHub Actions.
+- SECURITY.md lists how the repository is protected.
+
 ## [1.1.0] - 2026-12-21
 
 ### Added

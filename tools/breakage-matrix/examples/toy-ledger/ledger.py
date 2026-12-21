@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 The Apeiron Project contributors
+# Copyright 2026 Arcform LLC
 """A toy ledger with two fixed defects, used to demonstrate breakage-matrix.
 
 TOY-1 (fixed): a transfer larger than the sender's balance was accepted and

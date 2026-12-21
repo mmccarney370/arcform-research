@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 The Apeiron Project contributors
+# Copyright 2026 Arcform LLC
 """Allow `python -m breakage_matrix`."""
 
 import sys

@@ -140,3 +140,19 @@ Copy mode copies the project root once to a temporary directory. It never writes
 ## Licence
 
 Apache-2.0. Each source file carries an SPDX line.
+
+## Security model
+
+- **A manifest is code.** Its `test_command` runs as you, with your permissions,
+  like a Makefile target. Only run manifests you would run as scripts.
+- **Edits stay inside the project root.** File paths in a manifest must be
+  relative and may not contain `..`; every path is also resolved, links
+  included, and a row whose file resolves outside the root is refused and
+  recorded as errored. This holds in copy mode (which keeps links) and in place.
+- **Journals are checked before anything is restored.** `restore` verifies every
+  entry's hash and that every path stays inside the journal's root before it
+  writes a single file.
+- **No third-party dependencies.** The tool uses the Python standard library
+  only, so there is no dependency supply chain to compromise.
+
+Report a security problem privately, as [SECURITY.md](../../SECURITY.md) describes.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 The Apeiron Project contributors
+# Copyright 2026 Arcform LLC
 """Regenerate Tables 2 and 3 and the safeguard counts of paper AR-2.
 
 Reads the sabotage scripts of an Apeiron checkout WITHOUT running them: each

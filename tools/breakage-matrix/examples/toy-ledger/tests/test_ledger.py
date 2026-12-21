@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 The Apeiron Project contributors
+# Copyright 2026 Arcform LLC
 """The toy ledger's tests, as they stood after the fixes.
 
 They have a gap on purpose: no test spends a sender's whole balance, so a

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 The Apeiron Project contributors
+# Copyright 2026 Arcform LLC
 """Read and check a sabotage manifest (TOML or JSON).
 
 A manifest has one [project] table and a list of [[sabotage]] rows:

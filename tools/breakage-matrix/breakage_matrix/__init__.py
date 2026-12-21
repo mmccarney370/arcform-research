@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 The Apeiron Project contributors
+# Copyright 2026 Arcform LLC
 """breakage-matrix: prove that each fix is guarded.
 
 For every fix, a manifest lists sabotages: edits that put the old defect (or a

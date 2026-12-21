@@ -3,7 +3,7 @@
 <p align="center"><strong>Open, evidence-first research on the financial infrastructure autonomous AI agents need: how an agent can hold, spend and earn money on its own, safely, with no human in the loop, and how the people building that infrastructure can prove it works.</strong></p>
 
 <p align="center">
-  <img alt="Living repository" src="https://img.shields.io/badge/living%20repository-v1.1.0-brightgreen.svg">
+  <img alt="Living repository" src="https://img.shields.io/badge/living%20repository-v1.1.1-brightgreen.svg">
   <a href="LICENSE"><img alt="Code: Apache-2.0" src="https://img.shields.io/badge/code-Apache--2.0-blue.svg"></a>
   <a href="LICENSE-CC-BY-4.0"><img alt="Text: CC BY 4.0" src="https://img.shields.io/badge/text-CC%20BY%204.0-lightgrey.svg"></a>
   <a href="CITATION.cff"><img alt="Cite this repository" src="https://img.shields.io/badge/cite-CITATION.cff-green.svg"></a>
@@ -145,7 +145,7 @@ Use GitHub's "Cite this repository" button, which reads [CITATION.cff](CITATION.
   title        = {Arcform LLC Research: Settlement Infrastructure for Autonomous AI Agents},
   year         = {2026},
   month        = dec,
-  version      = {1.1.0},
+  version      = {1.1.1},
   howpublished = {\url{https://github.com/mmccarney370/arcform-research}},
   note         = {Papers CC BY 4.0; code Apache-2.0}
 }

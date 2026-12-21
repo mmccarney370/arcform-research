@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 The Apeiron Project contributors
+# Copyright 2026 Arcform LLC
 """Edits that a sabotage makes: find/replace and unified diffs.
 
 Both kinds refuse to guess. A find/replace anchor must occur exactly the
